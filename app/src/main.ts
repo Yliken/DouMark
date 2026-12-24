@@ -1,3 +1,4 @@
+import { initSidebarSize } from "./sidebar-size";
 import "./style.css";
 import "./explorer.css";
 import "./titlebar.css";
@@ -18,6 +19,7 @@ import { prefixParagraphs } from "./paragraph";
 const ws = new Workspace();
 performance.mark("doumark:editable");
 const library = new Library(ws);
+initSidebarSize();
 const themes = initThemes();
 attempt(initTitlebar);
 const loadPlugins = () =>
