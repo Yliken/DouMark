@@ -104,6 +104,14 @@ class Picture extends WidgetType {
     if (box.dataset.blob) URL.revokeObjectURL(box.dataset.blob);
   }
 }
+const spanStyles: Record<string, string> = {
+  StrongEmphasis: "strong",
+  Emphasis: "em",
+  Strikethrough: "strike",
+  Subscript: "subscript",
+  Superscript: "superscript",
+  Highlight: "highlight",
+};
 function decorate(view: EditorView) {
   const ranges: Range<Decoration>[] = [],
     doc = view.state.doc;
@@ -182,25 +190,43 @@ function decorate(view: EditorView) {
             break;
           }
           case "StrongEmphasis":
-          case "Emphasis": {
+          case "Emphasis":
+          case "Strikethrough":
+          case "Subscript":
+          case "Superscript":
+          case "Highlight": {
             const open = n.node.firstChild,
               close = n.node.lastChild;
-            if (open && close)
-              mark(
-                open.to,
-                close.from,
-                n.name === "Emphasis" ? "em" : "strong",
-              );
+            if (open && close) mark(open.to, close.from, spanStyles[n.name]);
+            break;
+          }
+          case "URL": {
+            const parent = n.node.parent;
+            // Ordinary link destinations are handled by the surrounding Link node.
+            if (
+              parent &&
+              !["Image", "Link", "LinkReference"].includes(parent.name)
+            )
+              mark(n.from, n.to, "link", { title: val() });
+            break;
+          }
+          case "LinkMark": {
+            const parent = n.node.parent;
+            if (parent?.name === "Autolink")
+              marker(n.from, n.to, { reveal: at(parent.from, parent.to) });
             break;
           }
           case "CodeInfo":
             mark(n.from, n.to, "code-info");
             break;
+          case "StrikethroughMark":
+          case "SubscriptMark":
+          case "SuperscriptMark":
+          case "HighlightMark":
           case "EmphasisMark":
           case "CodeMark": {
             const span = n.node.parent;
-            const inline =
-              n.name === "EmphasisMark" || span?.name === "InlineCode";
+            const inline = n.name !== "CodeMark" || span?.name === "InlineCode";
             marker(n.from, n.to, {
               reveal: inline && span ? at(span.from, span.to) : undefined,
             });
@@ -218,7 +244,12 @@ function decorate(view: EditorView) {
             let start = doc.lineAt(Math.max(from, n.from)).number,
               stop = doc.lineAt(Math.min(to, n.to)).number;
             for (let i = start; i <= stop; i++)
-              line(doc.line(i).from, "code-line");
+              line(
+                doc.line(i).from,
+                "code-line" +
+                  (i === doc.lineAt(n.from).number ? " code-start" : "") +
+                  (i === doc.lineAt(n.to).number ? " code-end" : ""),
+              );
             break;
           }
           case "HorizontalRule":

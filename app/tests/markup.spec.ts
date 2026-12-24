@@ -78,3 +78,39 @@ test("quote rails span wrapped, empty and nested lines without changing the sour
   await page.locator(".paper-mode").click();
   await expect(body.locator(".cm-line")).toHaveText(raw);
 });
+
+test("new inline styles, automatic links, nested markup and literal escapes preserve source", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const body = page.locator(".cm-content");
+  await expect(body).toBeFocused();
+  const raw = [
+    "~~旧~~ H~2~O x^2^ ==重点 **甲**==",
+    "<https://example.org> www.example.org",
+    String.raw`\==字面\== 和 ` + "`==code==`",
+    "末尾",
+  ];
+  await page.keyboard.insertText(raw.join("\n"));
+  for (const [cls, value] of [
+    ["strike", "旧"],
+    ["subscript", "2"],
+    ["superscript", "2"],
+  ])
+    await expect(body.locator("." + cls)).toHaveText(value);
+  await expect(body.locator(".cm-line").first()).toHaveText(
+    "旧 H2O x2 重点 甲",
+  );
+  await expect(body.locator(".highlight").first()).toBeVisible();
+  await expect(body.locator(".link")).toHaveText([
+    "https://example.org",
+    "www.example.org",
+  ]);
+  await expect(body.locator(".cm-line").nth(2)).toHaveText(
+    "==字面== 和 ==code==",
+  );
+  await page.keyboard.press("Control+Home");
+  await expect(body.locator(".cm-line").first()).toContainText("~~旧~~");
+  await page.locator(".paper-mode").click();
+  await expect(body.locator(".cm-line")).toHaveText(raw);
+});

@@ -7,7 +7,7 @@ test("export captures the whole active paper, not editor chrome or the other spl
   const text =
     "# 旅行笔记\n\n|甲|乙|\n|---|---|\n|一|二|\n\n" +
     "普通段落\n\n".repeat(180) +
-    "**末页仍在**\n\n<script>ignored</script>\n\n![外部图](https://example.invalid/image.png)";
+    "**末页仍在** ~~旧~~ H~2~O x^3^ ==重点== <https://example.org> `==代码==`\n\n<script>ignored</script>\n\n![外部图](https://example.invalid/image.png)";
   await page.addInitScript((source) => {
     const docs = [
       { path: "C:/左.md", text: "另一份稿纸", expected: "另一份稿纸" },
@@ -58,6 +58,15 @@ test("export captures the whole active paper, not editor chrome or the other spl
   expect(html).toContain("<h1>旅行笔记</h1>");
   expect(html).toContain("<strong>末页仍在</strong>");
   expect(html).toContain("<table>");
+  for (const fragment of [
+    "<s>旧</s>",
+    "<sub>2</sub>",
+    "<sup>3</sup>",
+    "<mark>重点</mark>",
+    '<a href="https://example.org">',
+    "<code>==代码==</code>",
+  ])
+    expect(html).toContain(fragment);
   expect(html).not.toMatch(/另一份稿纸|<script>|<img|cm-content/);
   await page.emulateMedia({ media: "print" });
   await choose("导出为 PDF…");

@@ -8,6 +8,7 @@ import { EditorView, keymap } from "@codemirror/view";
 import { defaultKeymap } from "@codemirror/commands";
 import { LanguageDescription } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import { highlights } from "./markdown-extensions";
 import { Manuscript } from "./document";
 import { rich, formatTools, fileLocation } from "./markup";
 import { codeHighlight, codeLanguages, fenceNavigation } from "./code";
@@ -30,6 +31,7 @@ export class Paper {
         extensions: [
           markdown({
             base: markdownLanguage,
+            extensions: [highlights],
             codeLanguages: (name) =>
               LanguageDescription.matchLanguageName(codeLanguages, name, false),
             completeHTMLTags: false,

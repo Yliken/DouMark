@@ -27,19 +27,26 @@
   widows: 2;
 }
 .dm-manuscript blockquote {
-  border-left: 3px solid #a7b3ac;
+  border-left: 3px solid #9bad9f;
+  background: #f5f7f4;
   padding-left: 1em;
   margin: 0.8em 0;
   color: #435048;
 }
 .dm-manuscript pre {
   white-space: pre-wrap;
+  background: #f4f5f3;
+  border-radius: 5px;
   border: 1px solid #ddd;
   padding: 0.7em;
 }
 .dm-manuscript code {
   font-family: Consolas, monospace;
 }
+.dm-manuscript :not(pre) > code { padding: .08em .26em; border-radius: 3px; background: #f0f2ee; }
+.dm-manuscript mark { background: #e1eddb; color: #213a2f; }
+.dm-manuscript th { background: #f0f3ed; }
+.dm-manuscript a { text-underline-offset: .15em; }
 .dm-manuscript table {
   border-collapse: collapse;
   max-width: 100%;

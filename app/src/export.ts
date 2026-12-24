@@ -1,8 +1,14 @@
 import MarkdownIt from "markdown-it";
+import mark from "markdown-it-mark";
+import sub from "markdown-it-sub";
+import sup from "markdown-it-sup";
 import { call, native, type Sheet } from "./files";
 import pageStyle from "./export-page.css?inline";
 
-const md = new MarkdownIt({ html: false });
+const md = new MarkdownIt({ html: false, linkify: true })
+  .use(mark)
+  .use(sub)
+  .use(sup);
 const printRules = `#print-export {display:none}
 @media print {
   html, body {display:block!important; height:auto!important; margin:0!important; background:white!important; color-scheme:light}
