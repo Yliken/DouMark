@@ -170,7 +170,7 @@ export class Workspace {
   }
   toggleMode() {
     const p = this.active.paper;
-    p.setSource(!p.source);
+    p.setSource(!p.source, true);
     p.view.focus();
     this.render();
     this.recovery.schedule();

@@ -1,4 +1,4 @@
-﻿import {
+import {
   Compartment,
   EditorState,
   Prec,
@@ -14,6 +14,7 @@ export class Paper {
   source = false;
   private location = new Compartment();
   private mode = new Compartment();
+  private reveal?: Animation;
   constructor(
     readonly doc: Manuscript,
     parent: HTMLElement,
@@ -64,12 +65,31 @@ export class Paper {
         effects: this.location.reconfigure(fileLocation.of(path)),
       });
   }
-  setSource(value: boolean) {
+  setSource(value: boolean, interactive = false) {
+    if (value === this.source) return;
+    const { view } = this;
+    const reconfigure = this.mode.reconfigure(
+      value ? EditorView.editorAttributes.of({ class: "source" }) : rich,
+    );
     this.source = value;
-    this.view.dispatch({ effects: this.mode.reconfigure(value ? [] : rich) });
-    this.view.dom.classList.toggle("source", value);
+    view.dispatch({
+      effects: interactive ? [view.scrollSnapshot(), reconfigure] : reconfigure,
+    });
+
+    // Animate presentation only: typing, selection and undo never wait for a transition.
+    const from =
+      this.reveal?.playState === "running"
+        ? getComputedStyle(view.dom).opacity
+        : "0.58";
+    this.reveal?.cancel();
+    if (interactive && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      this.reveal = view.dom.animate([{ opacity: from }, { opacity: 1 }], {
+        duration: 170,
+        easing: "ease-out",
+      });
   }
   destroy() {
+    this.reveal?.cancel();
     this.doc.views.delete(this.view);
     this.view.destroy();
   }
