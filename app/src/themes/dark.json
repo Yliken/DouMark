@@ -1,0 +1,13 @@
+﻿{
+  "name": "夜间稿纸",
+  "scheme": "dark",
+  "paper": "#202622",
+  "ink": "#dadfd7",
+  "heading": "#e9eee6",
+  "accent": "#a4caae",
+  "nav": "#29312b",
+  "selection": "#435e50",
+  "border": "#677c6d77",
+  "font": "Microsoft YaHei UI, system-ui, sans-serif",
+  "gap": 18
+}

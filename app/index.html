@@ -20,6 +20,20 @@
         <hr />
         <button id="right">在右侧对照当前稿</button
         ><button id="below">在下方对照当前稿</button>
+        <hr />
+        <label class="theme-setting"
+          >主题
+          <select id="theme">
+            <option value="light">暖白稿纸</option>
+            <option value="dark">夜间稿纸</option>
+            <option value="custom">自定义</option>
+          </select></label
+        ><label class="file-setting"
+          >导入主题 JSON<input
+            id="theme-file"
+            type="file"
+            accept="application/json,.json"
+        /></label>
       </nav>
     </header>
     <div id="notice" role="alert" hidden></div>

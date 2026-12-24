@@ -1,0 +1,13 @@
+﻿{
+  "name": "暖白稿纸",
+  "scheme": "light",
+  "paper": "#faf9f5",
+  "ink": "#333a35",
+  "heading": "#243c31",
+  "accent": "#426754",
+  "nav": "#f1f2eb",
+  "selection": "#cde1cf",
+  "border": "#b8c2b566",
+  "font": "Microsoft YaHei UI, system-ui, sans-serif",
+  "gap": 18
+}

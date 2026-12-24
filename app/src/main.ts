@@ -32,3 +32,5 @@ addEventListener("keydown", (e) => {
   }
 });
 attempt(() => ws.restore());
+import { initThemes } from "./theme";
+initThemes();
