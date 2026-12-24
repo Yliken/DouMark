@@ -50,12 +50,14 @@
     <input id="theme-file" type="file" accept="application/json,.json" hidden />
     <div id="notice" role="alert" hidden></div>
     <main>
-      <aside id="sidebar" hidden>
-        <h3 id="folder-name">文档</h3>
-        <div id="tree"></div>
-        <h3>已打开</h3>
-        <div id="recent"></div>
-        <div id="plugin-sidebar"></div>
+      <aside id="sidebar" aria-label="文档栏" inert>
+        <div class="sidebar-content">
+          <h3 id="folder-name">文档</h3>
+          <div id="tree"></div>
+          <h3>已打开</h3>
+          <div id="recent"></div>
+          <div id="plugin-sidebar"></div>
+        </div>
       </aside>
       <div id="papers"></div>
       <div id="plugin-workspace"></div>

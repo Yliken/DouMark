@@ -25,7 +25,7 @@ export class Library {
     };
   }
   toggleSidebar() {
-    this.ws.setSidebar(el("sidebar").hidden);
+    this.ws.setSidebar(!this.ws.sidebarVisible);
     this.ws.recovery.schedule();
   }
   pickFolder() {

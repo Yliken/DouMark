@@ -158,8 +158,14 @@ export class Workspace {
       s = known ?? (await loadSheet(path));
     if (id === this.intents) this.show(s, side);
   }
+  get sidebarVisible() {
+    return !el("sidebar").inert;
+  }
   setSidebar(visible: boolean) {
-    el("sidebar").hidden = !visible;
+    const sidebar = el("sidebar");
+    if (!visible && sidebar.contains(document.activeElement))
+      this.active.paper.view.focus();
+    sidebar.inert = !visible;
     el("toggle").setAttribute("aria-expanded", String(visible));
   }
   toggleMode() {
@@ -180,7 +186,7 @@ export class Workspace {
       active: this.panes.indexOf(this.active),
       axis: this.axis,
       root: this.root,
-      sidebar: !el("sidebar").hidden,
+      sidebar: this.sidebarVisible,
     };
   }
   async restore() {

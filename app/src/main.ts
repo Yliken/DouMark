@@ -137,7 +137,7 @@ mountMenubar(
       items: [
         {
           label: "文档栏",
-          checked: () => !el("sidebar").hidden,
+          checked: () => ws.sidebarVisible,
           run: () => library.toggleSidebar(),
         },
         {

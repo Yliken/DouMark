@@ -157,12 +157,44 @@ main {
   height: 0;
 }
 #sidebar {
+  --sidebar-width: clamp(145px, 20vw, 245px);
+  --slide: 200ms;
   flex: none;
-  width: clamp(145px, 20vw, 245px);
+  width: 0;
+  overflow: clip;
+  visibility: hidden;
+  transition:
+    width var(--slide) cubic-bezier(0.22, 0.75, 0.25, 1),
+    visibility 0s linear var(--slide);
+}
+#sidebar:not([inert]) {
+  width: var(--sidebar-width);
+  visibility: visible;
+  transition-delay: 0s;
+}
+/* Keep the tree at its final width while the frame opens: labels never rewrap mid-slide. */
+.sidebar-content {
+  width: var(--sidebar-width);
+  height: 100%;
   padding: 12px;
   overflow: auto;
   background: var(--nav);
   border-right: 1px solid var(--border);
+  transform: translateX(-12px);
+  opacity: 0;
+  transition:
+    transform var(--slide) ease-out,
+    opacity var(--slide) ease-out;
+}
+#sidebar:not([inert]) > .sidebar-content {
+  transform: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sidebar,
+  .sidebar-content {
+    transition: none;
+  }
 }
 h3 {
   font-size: 12px;
