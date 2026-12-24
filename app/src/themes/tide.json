@@ -1,0 +1,13 @@
+{
+  "name": "海盐",
+  "scheme": "light",
+  "paper": "#f5fafc",
+  "ink": "#293f49",
+  "heading": "#163c53",
+  "accent": "#176d78",
+  "nav": "#eaf2f5",
+  "selection": "#c5e3e7",
+  "border": "#9db9c377",
+  "font": "Microsoft YaHei UI, system-ui, sans-serif",
+  "gap": 20
+}

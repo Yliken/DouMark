@@ -1,0 +1,13 @@
+{
+  "name": "暮紫",
+  "scheme": "dark",
+  "paper": "#28232d",
+  "ink": "#e4dce4",
+  "heading": "#f5e9f0",
+  "accent": "#e2aeca",
+  "nav": "#332d39",
+  "selection": "#594452",
+  "border": "#99849866",
+  "font": "Microsoft YaHei UI, system-ui, sans-serif",
+  "gap": 22
+}

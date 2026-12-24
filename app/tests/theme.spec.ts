@@ -35,3 +35,31 @@ test("declarative themes persist and invalid values cannot change the UI", async
   await expect(page.getByRole("alert")).toContainText("无效颜色");
   expect(await bg()).toBe("#fedabc");
 });
+
+test("four extra palettes style the workspace and remember the exact choice", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const palette = () =>
+    page.evaluate(() =>
+      document.documentElement.style.getPropertyValue("--paper"),
+    );
+  const colors = new Set<string>();
+  for (const [name, scheme] of [
+    ["杏笺", "light"],
+    ["海盐", "light"],
+    ["深海", "dark"],
+    ["暮紫", "dark"],
+  ]) {
+    await page.getByRole("menuitem", { name: "主题", exact: true }).click();
+    await page.getByRole("menuitemradio", { name }).click();
+    await expect(page.locator("html")).toHaveCSS("color-scheme", scheme);
+    colors.add(await palette());
+  }
+  expect(colors.size).toBe(4);
+  const before = await palette();
+  await page.reload();
+  await page.getByRole("menuitem", { name: "主题", exact: true }).click();
+  await expect(page.getByRole("menuitemradio", { name: "暮紫" })).toBeChecked();
+  expect(await palette()).toBe(before);
+});

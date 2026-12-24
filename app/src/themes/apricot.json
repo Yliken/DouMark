@@ -1,0 +1,13 @@
+{
+  "name": "杏笺",
+  "scheme": "light",
+  "paper": "#fff7e9",
+  "ink": "#463c33",
+  "heading": "#653a2a",
+  "accent": "#98512c",
+  "nav": "#f5ebd9",
+  "selection": "#f1d6b5",
+  "border": "#bea58877",
+  "font": "Microsoft YaHei UI, system-ui, sans-serif",
+  "gap": 24
+}

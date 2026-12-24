@@ -1,0 +1,13 @@
+{
+  "name": "深海",
+  "scheme": "dark",
+  "paper": "#18232f",
+  "ink": "#d7e2eb",
+  "heading": "#edf6ff",
+  "accent": "#85c9e4",
+  "nav": "#202e3d",
+  "selection": "#344f66",
+  "border": "#708ca077",
+  "font": "Microsoft YaHei UI, system-ui, sans-serif",
+  "gap": 20
+}

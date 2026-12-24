@@ -1,7 +1,18 @@
 ﻿import light from "./themes/light.json";
 import dark from "./themes/dark.json";
+import apricot from "./themes/apricot.json";
+import tide from "./themes/tide.json";
+import slate from "./themes/slate.json";
+import plum from "./themes/plum.json";
 import { el } from "./dom";
 import { message } from "./files";
+const palettes = { light, dark, apricot, tide, slate, plum };
+export type ThemeKey = keyof typeof palettes | "custom";
+const hasPalette = (key: string): key is keyof typeof palettes =>
+  Object.hasOwn(palettes, key);
+export const builtinThemes = (
+  Object.keys(palettes) as (keyof typeof palettes)[]
+).map((key) => ({ key, label: palettes[key].name }));
 const colors = [
   "paper",
   "ink",
@@ -41,8 +52,8 @@ export function initThemes() {
   const file = el<HTMLInputElement>("theme-file");
   const custom = () =>
     JSON.parse(localStorage.getItem("doumark.customTheme") || "{}");
-  const apply = (key: string) => {
-    applyTheme(key === "custom" ? custom() : key === "dark" ? dark : light);
+  const apply = (key: ThemeKey) => {
+    applyTheme(key === "custom" ? custom() : palettes[key]);
     localStorage.setItem("doumark.theme", key);
   };
   file.onchange = async () => {
@@ -60,14 +71,17 @@ export function initThemes() {
     }
   };
   try {
-    apply(localStorage.getItem("doumark.theme") || "light");
+    const saved = localStorage.getItem("doumark.theme") || "light";
+    if (saved === "custom" && localStorage.getItem("doumark.customTheme"))
+      apply("custom");
+    else apply(hasPalette(saved) ? saved : "light");
   } catch {
     apply("light");
   }
   return {
     current: () => localStorage.getItem("doumark.theme"),
     hasCustom: () => localStorage.getItem("doumark.customTheme") !== null,
-    select: (key: "light" | "dark" | "custom") => {
+    select: (key: ThemeKey) => {
       try {
         apply(key);
       } catch (e) {

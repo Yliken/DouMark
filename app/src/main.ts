@@ -9,7 +9,7 @@ import { Library, attempt } from "./library";
 import { Sheet, call } from "./files";
 import { el } from "./dom";
 import { initTitlebar } from "./titlebar";
-import { initThemes } from "./theme";
+import { initThemes, builtinThemes, type ThemeKey } from "./theme";
 import { mountMenubar, type MenuCommand } from "./menubar";
 import { openSettings } from "./settings";
 import { pickImages } from "./images";
@@ -58,10 +58,7 @@ const inline = (
   enabled: () => !view().state.selection.main.empty,
   run: () => format(view(), mode),
 });
-const theme = (
-  label: string,
-  key: "light" | "dark" | "custom",
-): MenuCommand => ({
+const theme = (label: string, key: ThemeKey): MenuCommand => ({
   label,
   radio: true,
   checked: () => themes.current() === key,
@@ -173,8 +170,7 @@ mountMenubar(
       label: "主题",
       key: "T",
       items: [
-        theme("暖白稿纸", "light"),
-        theme("夜间稿纸", "dark"),
+        ...builtinThemes.map(({ label, key }) => theme(label, key)),
         theme("自定义主题", "custom"),
         null,
         { label: "导入主题 JSON…", run: themes.importFile },
