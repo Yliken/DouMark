@@ -30,7 +30,6 @@ export class Workspace {
   private intents = 0;
   onRender = () => {};
   onRoot = (_: string) => {};
-  onSheets = () => {};
   recovery = new Recovery<Session | Snapshot[]>(() => this.capture());
   constructor() {
     this.show(new Sheet());
@@ -111,7 +110,6 @@ export class Workspace {
     this.panes[index] = tab;
     el("papers").dataset.axis = this.axis;
     this.focus(tab);
-    this.onSheets();
     this.recovery.schedule();
   }
   close(tab: Tab) {
@@ -219,7 +217,6 @@ export class Workspace {
         if (session.root) this.onRoot(session.root);
         this.setSidebar(session.sidebar);
       }
-      this.onSheets();
     }
     this.recovery.ready = true;
     for (const sheet of this.sheets) sheet.scheduleAutoSave();

@@ -1,18 +1,10 @@
 ﻿import { test, expect } from "@playwright/test";
+import { mockFolder } from "./folder-fixture";
 const long = Array.from({ length: 200 }, (_, i) => `第 ${i} 段文字`).join("\n");
 test("reference paper keeps left selection and scroll and scopes status to active document", async ({
   page,
 }) => {
-  await page.addInitScript(
-    ({ long }) => {
-      const docs = [
-        { path: "C:/指南.md", text: long, expected: long },
-        { path: "C:/参考.md", text: "## 参考", expected: "## 参考" },
-      ];
-      localStorage.setItem("doumark.session.v1", JSON.stringify(docs));
-    },
-    { long },
-  );
+  await mockFolder(page, { "指南.md": long, "参考.md": "## 参考" });
   await page.goto("/");
   const paper = page.locator(".paper");
   await expect(paper.locator("h2")).toContainText("指南.md");
@@ -28,6 +20,7 @@ test("reference paper keeps left selection and scroll and scopes status to activ
     .locator(".cm-scroller")
     .evaluate((e) => e.scrollTop);
   await page.getByRole("button", { name: "文档栏", exact: true }).click();
+  await page.getByRole("button", { name: "打开文件夹…", exact: true }).click();
   await page.getByRole("button", { name: "参考.md 的菜单" }).click();
   await page.getByRole("button", { name: "在右侧打开", exact: true }).click();
   await expect(paper).toHaveCount(2);

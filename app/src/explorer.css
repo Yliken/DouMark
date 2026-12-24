@@ -5,32 +5,13 @@
   padding: 0;
   font-size: 13px;
 }
-.explorer-head,
 .root-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2px;
-}
-.explorer-head {
-  height: 34px;
-  padding: 0 8px 0 12px;
-}
-.explorer-head strong {
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--heading);
-}
-.explorer-section {
-  border-top: 1px solid var(--border);
-}
-.explorer-section > summary,
-.root-head {
   min-height: 27px;
   font-weight: 600;
-}
-.explorer-section > div {
-  padding: 0;
+  gap: 2px;
 }
 .explorer-section summary,
 #root-toggle {
@@ -53,7 +34,6 @@
   flex: none;
 }
 .explorer-section details[open] > summary::before,
-details.explorer-section[open] > summary::before,
 #root-toggle[aria-expanded="true"]::before {
   transform: rotate(45deg);
 }
@@ -72,13 +52,11 @@ details.explorer-section[open] > summary::before,
   display: flex;
   margin-right: 3px;
 }
-#tree-tools button,
-#choose-root {
+#tree-tools button {
   width: 21px;
   height: 22px;
   padding: 2px;
 }
-.explorer-head svg,
 #tree-tools svg {
   width: 16px;
   height: 16px;
@@ -127,7 +105,6 @@ details.explorer-section[open] > summary::before,
 }
 #sidebar .entry > button:hover,
 #tree-tools button:hover,
-#choose-root:hover,
 #tree summary:hover {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }

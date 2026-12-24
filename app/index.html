@@ -52,10 +52,8 @@
     <main>
       <aside id="sidebar" aria-label="文档栏" inert>
         <div class="sidebar-content">
-          <div class="explorer-head"><strong>资源管理器</strong><button id="choose-root" title="打开文件夹" aria-label="打开文件夹"></button></div>
-          <details class="explorer-section" open><summary>已打开的文档</summary><div id="recent"></div></details>
           <section class="explorer-section">
-            <div class="root-head"><button id="root-toggle" aria-expanded="true" aria-controls="tree"><span id="folder-name">文档</span></button><div id="tree-tools" role="group" aria-label="文件夹操作" hidden></div></div>
+            <div class="root-head" id="root-head" hidden><button id="root-toggle" aria-expanded="true" aria-controls="tree"><span id="folder-name">文档</span></button><div id="tree-tools" role="group" aria-label="文件夹操作"></div></div>
             <div id="tree"><button id="empty-root">打开文件夹…</button></div>
           </section>
           <div id="plugin-sidebar"></div>

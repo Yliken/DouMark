@@ -1,6 +1,6 @@
 ﻿import { Workspace, type Side } from "./workspace";
 import { button, el } from "./dom";
-import { call, message, type Sheet } from "./files";
+import { call, message } from "./files";
 interface Entry {
   name: string;
   path: string;
@@ -13,25 +13,17 @@ export class Library {
   private generation = 0;
   private lookup = 0;
   private searchTimer = 0;
-  private activeSheet?: Sheet;
   private activePath: string | null = null;
   private expanded = new Set<string>();
   constructor(private ws: Workspace) {
     ws.onRoot = (root) => this.folder(root);
-    ws.onSheets = () => this.recent();
     ws.onRender = () => {
-      if (
-        this.activeSheet !== ws.active.sheet ||
-        this.activePath !== ws.active.sheet.path
-      ) {
-        this.activeSheet = ws.active.sheet;
-        this.activePath = ws.active.sheet.path;
-        this.recent();
-        for (const row of el("tree").querySelectorAll<HTMLElement>(".entry"))
-          this.highlight(row, row.dataset.path === this.activePath);
-      }
+      const path = ws.active.sheet.path;
+      if (this.activePath === path) return;
+      this.activePath = path;
+      for (const row of el("tree").querySelectorAll<HTMLElement>(".entry"))
+        this.highlight(row, row.dataset.path === path);
     };
-    this.recent();
     const icon = (b: HTMLElement, path: string) => {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 20 20");
@@ -41,9 +33,7 @@ export class Library {
       svg.append(d);
       b.append(svg);
     };
-    icon(el("choose-root"), "M2 6V4h6l2 2h7v2M2 8h16l-3 8H2z");
-    el("choose-root").onclick = el("empty-root").onclick = () =>
-      this.pickFolder();
+    el("empty-root").onclick = () => this.pickFolder();
     for (const [name, path, run] of [
       [
         "新建文档",
@@ -108,17 +98,6 @@ export class Library {
     el("query").focus();
     this.search();
   }
-  recent() {
-    el("recent").replaceChildren(
-      ...[...this.ws.sheets].map((s) => {
-        const row = this.row(s.name, s.path || "未命名草稿", (side) =>
-          this.ws.show(s, side),
-        );
-        this.highlight(row, s === this.ws.active.sheet);
-        return row;
-      }),
-    );
-  }
   private highlight(row: HTMLElement, current: boolean) {
     if (current) row.firstElementChild!.setAttribute("aria-current", "page");
     else row.firstElementChild!.removeAttribute("aria-current");
@@ -149,7 +128,7 @@ export class Library {
   folder(root: string) {
     ++this.generation;
     if (this.ws.root !== root) this.expanded.clear();
-    el("tree-tools").hidden = false;
+    el("root-head").hidden = false;
     el("tree").hidden = false;
     el("root-toggle").setAttribute("aria-expanded", "true");
     this.ws.root = root;

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mockFolder } from "./folder-fixture";
 
 test("sidebar reverses in flight, keeps a fixed tree width and restores the final state", async ({
   page,
@@ -74,30 +75,31 @@ test("reduced motion toggles immediately and collapsed controls are inert", asyn
   expect(sizes).toMatchObject({ closed: 0, inert: true, moving: 0 });
 });
 
-test("explorer groups collapse independently and track the active paper", async ({
+test("sidebar starts at the root without duplicating open documents", async ({
   page,
 }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem(
-      "doumark.session.v1",
-      JSON.stringify(
-        ["甲", "乙"].map((n) => ({ path: `C:/${n}.md`, text: n, expected: n })),
-      ),
-    ),
-  );
+  await mockFolder(page, { "甲.md": "甲", "乙.txt": "乙" });
   await page.goto("/");
   await page.locator("#toggle").click();
-  const recent = page.locator("#recent");
+  const sidebar = page.locator("#sidebar");
+  await expect(sidebar).not.toContainText(/资源管理器|已打开的文档/);
   await expect(
-    recent.getByRole("button", { name: "甲.md", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  await recent.getByRole("button", { name: "乙.md", exact: true }).click();
+    sidebar.getByRole("button", { name: "甲.md", exact: true }),
+  ).toHaveCount(0);
+  await expect(sidebar.locator("#root-toggle")).toBeHidden();
+  await sidebar.getByRole("button", { name: "打开文件夹…" }).click();
+  const root = sidebar.getByRole("button", { name: "笔记", exact: true });
+  await expect(sidebar.getByRole("button").first()).toHaveAccessibleName(
+    "笔记",
+  );
   await expect(
-    recent.getByRole("button", { name: "乙.md", exact: true }),
+    sidebar.getByRole("button", { name: "甲.md", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await page.getByText("已打开的文档", { exact: true }).click();
-  await expect(recent).toBeHidden();
-  await expect(page.locator("#empty-root")).toBeVisible();
-  await page.locator("#root-toggle").click();
-  await expect(page.locator("#tree")).toBeHidden();
+  const other = sidebar.getByRole("button", { name: "乙.txt", exact: true });
+  await other.click();
+  await expect(other).toHaveAttribute("aria-current", "page");
+  await root.click();
+  await expect(other).toBeHidden();
+  await root.click();
+  await expect(other).toBeVisible();
 });
