@@ -69,3 +69,56 @@ test("only the focused split reveals markers, without dirtying the manuscript", 
   await expect(bodies.last()).toHaveText("d");
   await expect(page.locator("#status")).toContainText("已保存");
 });
+
+test("escaped punctuation reads literally and the original backslashes survive mode changes", async ({
+  page,
+}) => {
+  const lines = [
+    String.raw`\# 不是标题`,
+    String.raw`\*文字\* 和 \\ 和 \q`,
+    "`\\*`",
+    "```",
+    String.raw`\# 代码`,
+    "```",
+    "末行",
+  ];
+  await openSaved(page, lines.join("\n"));
+  const body = page.locator(".cm-content"),
+    rendered = body.locator(".cm-line");
+  await page.keyboard.press("Control+End");
+  await expect(rendered.nth(0)).toHaveText("# 不是标题");
+  await expect(rendered.nth(1)).toHaveText(String.raw`*文字* 和 \ 和 \q`);
+  await expect(body.locator(".heading, .em, .strong")).toHaveCount(0);
+  await expect(body.locator(".inline-code")).toHaveText(String.raw`\*`);
+  await expect(rendered.nth(4)).toHaveText(String.raw`\# 代码`);
+  await page.locator(".paper-mode").click();
+  await expect(rendered).toHaveText(lines);
+  await page.locator(".paper-mode").click();
+  await expect(rendered.nth(0)).toHaveText("# 不是标题");
+  await expect(page.locator("#status")).toContainText("已保存");
+});
+
+test("adding and removing an escape toggles heading formatting in place and is undoable", async ({
+  page,
+}) => {
+  await openSaved(page, "# 标题");
+  const body = page.locator(".cm-content");
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.insertText("\\");
+  await expect(body.locator(".heading")).toHaveCount(0);
+  await expect(body).toHaveText(String.raw`\# 标题`);
+  await page.keyboard.press("End");
+  await expect(body).toHaveText("# 标题");
+  await page.keyboard.press("Control+z");
+  await expect(body.locator(".h1")).toBeVisible();
+  await page.keyboard.press("Control+y");
+  await expect(body.locator(".heading")).toHaveCount(0);
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("ArrowRight");
+  await expect(body.locator(".md-marker")).toHaveText("\\");
+  await page.keyboard.press("Backspace");
+  await expect(body.locator(".h1")).toHaveText("# 标题");
+  await page.locator(".paper-mode").click();
+  await expect(body).toHaveText("# 标题");
+  await expect(page.locator("#status")).toContainText("已保存");
+});

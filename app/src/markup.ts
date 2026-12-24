@@ -180,6 +180,10 @@ function decorate(view: EditorView) {
             });
             break;
           }
+          case "Escape":
+            // Only the backslash is markup; the escaped punctuation stays literal.
+            marker(n.from, n.from + 1, { reveal: at(n.from, n.to) });
+            break;
           case "InlineCode":
             mark(n.from, n.to, "inline-code");
             break;
