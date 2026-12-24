@@ -1,8 +1,8 @@
 :root {
-  --bar-height: 46px;
+  --bar-height: 32px;
 }
 .desktop-frame {
-  --caption-button-width: 44px;
+  --caption-button-width: 40px;
   --caption-width: calc(3 * var(--caption-button-width));
 }
 .titlebar {
@@ -10,7 +10,7 @@
   align-items: center;
   flex: 0 0 var(--bar-height);
   min-width: 0;
-  padding: 0 8px 0 16px;
+  padding: 0 8px 0 12px;
   gap: 4px;
   border-bottom: 1px solid var(--border);
   background: var(--paper);
@@ -28,26 +28,23 @@
 }
 .brand {
   flex: none;
-  gap: 8px;
+  gap: 5px;
   color: var(--accent);
 }
 .brand::after {
   content: "";
   width: 1px;
-  height: 16px;
-  margin: 0 5px;
+  height: 12px;
+  margin: 0 3px;
   background: var(--border);
 }
 .brand-mark {
-  width: 23px;
-  height: 23px;
+  width: 14px;
+  height: 14px;
 }
 .brand strong {
-  color: var(--heading);
-  font:
-    600 19px/1 Georgia,
-    serif;
-  letter-spacing: -0.035em;
+  color: color-mix(in srgb, var(--ink) 76%, var(--paper));
+  font: 400 12px/1 var(--font);
 }
 .titlebar-space {
   flex: 1 0 20px;
@@ -55,15 +52,15 @@
 }
 .bar-action {
   min-width: 0;
-  height: 30px;
-  gap: 7px;
-  padding: 0 8px;
-  font: 13px/1 var(--font);
+  height: 26px;
+  gap: 5px;
+  padding: 0 6px;
+  font: 12px/1 var(--font);
 }
 .bar-action svg {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 .bar-action svg:not([fill]),
 .window-controls svg {
@@ -83,7 +80,7 @@
 }
 .more-action {
   justify-content: center;
-  width: 32px;
+  width: 28px;
 }
 .window-controls {
   flex: none;
@@ -94,7 +91,7 @@
 .window-controls::before {
   content: "";
   position: absolute;
-  height: 16px;
+  height: 12px;
   width: 1px;
   background: var(--border);
   pointer-events: none;
@@ -109,8 +106,8 @@
   cursor: default;
 }
 .window-controls svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   stroke-width: 1.15;
   stroke-linecap: square;
   stroke-linejoin: miter;
