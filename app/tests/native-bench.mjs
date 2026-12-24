@@ -227,7 +227,7 @@ try {
     .getByRole("button", { name: "000-source.md", exact: true })
     .click();
   await expect(r.locator("#status")).toContainText("000-source.md");
-  await r.locator("#mode").click();
+  await r.locator(".paper.active .paper-mode").click();
   await r.keyboard.press("Control+s");
   await expect(r.locator("#status")).toContainText("已保存");
   if (readFileSync(file, "utf8") !== raw)

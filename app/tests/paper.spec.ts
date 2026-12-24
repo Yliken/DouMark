@@ -18,7 +18,7 @@ test("first paper accepts IME input without replacing its composition range", as
   await expect(body.locator(".h2")).toHaveText("你好");
   await body.click();
   await expect(body).not.toContainText("##");
-  await page.locator("#mode").click();
+  await page.locator(".paper.active .paper-mode").click();
   await expect(body).toContainText("## 你好");
   await page.keyboard.press("Control+z");
   await expect(body).not.toContainText("你好");
@@ -64,7 +64,7 @@ test("list continuation and undo use the same text in both modes", async ({
   await page.keyboard.press("Enter");
   await page.keyboard.insertText("二");
   await expect(body.locator(".bullet")).toHaveCount(2);
-  await page.locator("#mode").click();
+  await page.locator(".paper.active .paper-mode").click();
   await expect(body).toContainText("- 二");
   await page.keyboard.press("Control+z");
   await expect(body).not.toContainText("二");

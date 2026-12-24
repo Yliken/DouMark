@@ -73,7 +73,7 @@ test("menu formatting and paragraph edits use the active split and its undo hist
   await page.getByRole("menuitem", { name: "在右侧对照当前稿" }).click();
   await page.keyboard.press("Alt+f");
   await page.keyboard.press("Enter");
-  await page.locator("#mode").click();
+  await page.locator(".paper.active .paper-mode").click();
   await page.keyboard.insertText("第一行\n第二行\n保留末行");
   await page.keyboard.press("Control+Home");
   await page.keyboard.press("Shift+ArrowDown");

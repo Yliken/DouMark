@@ -32,7 +32,7 @@ test("reference paper keeps left selection and scroll and scopes status to activ
   await page.getByRole("button", { name: "在右侧打开", exact: true }).click();
   await expect(paper).toHaveCount(2);
   await expect(page.locator("#status")).toContainText("参考.md");
-  await page.locator("#mode").click();
+  await page.locator(".paper.active .paper-mode").click();
   await expect(paper.last().locator(".cm-content")).toHaveText("## 参考");
   await page.keyboard.press("End");
   await page.keyboard.insertText("改");
@@ -55,7 +55,7 @@ test("two views of one document synchronize changes and share undo", async ({
   await page.keyboard.insertText("## 左稿");
   await page.getByRole("menuitem", { name: /^视图/ }).click();
   await page.getByRole("menuitem", { name: "在下方对照当前稿" }).click();
-  await page.locator("#mode").click();
+  await page.locator(".paper.active .paper-mode").click();
   const docs = page.locator(".cm-content");
   await expect(docs.nth(1)).toHaveText("## 左稿");
   await page.keyboard.press("End");

@@ -1,6 +1,6 @@
 import { Paper } from "./editor";
 import { Sheet, Recovery, loadSheet, message, type Snapshot } from "./files";
-import { button, el } from "./dom";
+import { el } from "./dom";
 export type Side = "current" | "right" | "below";
 type Position = { anchor: number; head: number; top: number; source: boolean };
 type Tab = {
@@ -8,6 +8,8 @@ type Tab = {
   paper: Paper;
   node: HTMLElement;
   title: HTMLElement;
+  mode: HTMLButtonElement;
+  count: HTMLButtonElement;
 };
 interface Session {
   docs: Snapshot[];
@@ -42,17 +44,20 @@ export class Workspace {
     };
   }
   private mount(s: Sheet, node: HTMLElement, pos?: Position) {
-    const title = document.createElement("span"),
-      h = document.createElement("h2"),
-      parent = document.createElement("div");
-    parent.className = "editor";
     node.className = "paper";
-    const close = button("×", () => this.close(tab), "关闭此稿纸");
-    close.setAttribute("aria-label", "关闭此稿纸");
-    h.append(title, close);
-    node.replaceChildren(h, parent);
-    const paper = new Paper(s.doc, parent),
-      tab = { sheet: s, paper, node, title };
+    node.replaceChildren(
+      el<HTMLTemplateElement>("paper-frame").content.cloneNode(true),
+    );
+    const title = node.querySelector("h2")!,
+      parent = node.querySelector<HTMLElement>(".editor")!,
+      mode = node.querySelector<HTMLButtonElement>(".paper-mode")!,
+      count = node.querySelector<HTMLButtonElement>(".paper-count")!,
+      paper = new Paper(s.doc, parent),
+      tab = { sheet: s, paper, node, title, mode, count };
+    node.querySelector<HTMLButtonElement>(".paper-close")!.onclick = () =>
+      this.close(tab);
+    mode.onmousedown = (event) => event.preventDefault();
+    mode.onclick = () => this.toggleMode(tab);
     parent.addEventListener("focusin", () => this.focus(tab, false));
     node.onpointerdown = () => this.focus(tab, false);
     if (pos) {
@@ -126,8 +131,12 @@ export class Workspace {
       p.node.classList.toggle("active", p === this.active);
       p.title.textContent = p.sheet.name;
       p.paper.setLocation(p.sheet.path);
+      p.mode.setAttribute("aria-pressed", String(p.paper.source));
+      p.mode.title = p.paper.source ? "切换到排版编辑" : "切换到 Markdown 原文";
+      p.count.textContent = `${p.sheet.doc.characters} 字`;
+      p.count.setAttribute("aria-label", `文档信息，${p.count.textContent}`);
     }
-    const { sheet: s, paper: p } = this.active;
+    const { sheet: s, count } = this.active;
     const status = s.saving
       ? "保存中"
       : s.autoSavePaused
@@ -141,10 +150,8 @@ export class Workspace {
               : "未保存";
     el("status").textContent =
       `${s.name} · ${status}${s.path ? "" : " · 草稿自动暂存"} · ${s.doc.characters} 字`;
-    el("mode").textContent = p.source
-      ? "Markdown 原文 ⇄ 排版编辑"
-      : "排版编辑 ⇄ Markdown 原文";
-    el("mode").setAttribute("aria-pressed", String(p.source));
+    count.title = `${status} · 查看文档信息`;
+    count.toggleAttribute("data-modified", s.dirty);
     el("folder-name").textContent = this.root?.split(/[\\/]/).pop() || "文档";
     this.onRender();
   }
@@ -168,11 +175,9 @@ export class Workspace {
     sidebar.inert = !visible;
     el("toggle").setAttribute("aria-expanded", String(visible));
   }
-  toggleMode() {
-    const p = this.active.paper;
-    p.setSource(!p.source, true);
-    p.view.focus();
-    this.render();
+  toggleMode(tab = this.active) {
+    tab.paper.setSource(!tab.paper.source, true);
+    this.focus(tab);
     this.recovery.schedule();
   }
   private capture(): Session {

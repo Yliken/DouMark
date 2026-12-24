@@ -18,7 +18,7 @@ test("rich blocks remain backed by source and tasks are editable", async ({
   ).toBeVisible();
   await expect(body.locator(".rule")).toHaveCount(2);
   await body.getByRole("checkbox").check();
-  await page.locator("#mode").click();
+  await page.locator(".paper.active .paper-mode").click();
   expect(await body.innerText()).toContain("- [x] 任务");
 });
 test("selection toolbar and keyboard format the selected range only", async ({
@@ -31,7 +31,7 @@ test("selection toolbar and keyboard format the selected range only", async ({
   await expect(page.locator(".format-tools")).toBeVisible();
   await page.getByRole("button", { name: "加粗", exact: true }).click();
   await expect(page.locator(".strong")).toHaveText("选中我");
-  await page.locator("#mode").click();
+  await page.locator(".paper.active .paper-mode").click();
   await expect(page.locator(".cm-content")).toHaveText("**选中我**");
   await page.keyboard.press("Control+z");
   await expect(page.locator(".cm-content")).toHaveText("选中我");

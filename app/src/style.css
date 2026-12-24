@@ -22,17 +22,6 @@ body {
   display: flex;
   flex-direction: column;
 }
-footer {
-  flex: none;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--gap);
-  gap: var(--gap);
-  border-top: 1px solid var(--border);
-  justify-content: space-between;
-  min-height: 36px;
-  font-size: 12px;
-}
 button {
   border: none;
   color: inherit;
@@ -53,25 +42,62 @@ main {
   display: flex;
 }
 .paper {
+  position: relative;
   flex: 1;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
-.paper h2 {
+.paper-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 6px var(--gap) 4px;
+}
+.paper-head h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  padding: 14px var(--gap) 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--heading);
   font: 500 14px var(--font);
 }
-.paper h2::after {
+.paper.active .paper-head::after {
   content: "";
-  display: block;
-  margin-top: 7px;
+  position: absolute;
+  left: var(--gap);
+  bottom: 0;
   width: 26px;
   height: 2px;
   background: var(--accent);
+}
+.paper-head button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 26px;
+  padding: 0;
+}
+.paper-mode svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.paper-mode[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--nav);
+}
+.paper:only-child .paper-close {
+  display: none;
 }
 .editor,
 .cm-editor {
@@ -138,20 +164,6 @@ main {
 #papers[data-axis="below"] > .paper + .paper {
   border-left: 0;
   border-top: 1px solid var(--border);
-}
-.paper h2 {
-  position: relative;
-}
-.paper h2 button {
-  position: absolute;
-  right: 10px;
-  top: 7px;
-}
-.paper:only-child h2 button {
-  display: none;
-}
-.paper:not(.active) h2::after {
-  background: transparent;
 }
 .paper .editor {
   height: 0;
@@ -256,14 +268,60 @@ input {
   color: var(--heading);
   background: var(--nav);
 }
-#mode[aria-pressed="true"] {
-  color: var(--accent);
-}
-#status {
-  flex: 1;
-  text-overflow: ellipsis;
+.paper-count {
+  position: absolute;
+  inset: auto 18px 6px auto;
+  max-width: calc(100% - 20px);
+  padding: 3px 7px;
+  color: color-mix(in srgb, var(--ink) 76%, var(--paper));
+  background: var(--paper);
+  font-size: 11px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  overflow: hidden;
+}
+.paper.active .paper-count {
+  anchor-name: --paper-count;
+}
+.paper:not(.active) .paper-count {
+  display: none;
+}
+.paper-count[data-modified]::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+  background: var(--accent);
+}
+#paper-info {
+  position: fixed;
+  position-anchor: --paper-count;
+  position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block;
+  inset: auto 18px 36px auto;
+  right: anchor(right);
+  bottom: calc(anchor(top) + 4px);
+  margin: 0;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 24px));
+  max-height: 45vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow: 0 3px 12px #0002;
+  font-size: 12px;
+}
+#paper-info h3 {
+  margin: 0 0 5px;
+}
+#plugin-status:not(:empty) {
+  margin-top: 6px;
 }
 .strong {
   font-weight: 700;

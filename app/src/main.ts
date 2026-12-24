@@ -186,7 +186,6 @@ mountMenubar(
   focusPaper,
 );
 
-el("mode").onclick = () => ws.toggleMode();
 addEventListener("keydown", (e) => {
   if (
     e.defaultPrevented ||
