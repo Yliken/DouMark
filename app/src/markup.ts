@@ -237,9 +237,12 @@ function decorate(view: EditorView) {
             const href = doc
               .sliceString(url.from, url.to)
               .replace(/^<|>$/g, "");
-            const reveal = at(n.from, n.to);
+            // At the trailing edge of an inserted image the caret is already outside it.
+            const reveal =
+              at(n.from, n.to) && (n.name !== "Image" || head !== n.to);
             if (n.name === "Image" && !reveal) {
               marker(n.from, n.to, {
+                reveal: false,
                 widget: new Picture(
                   href,
                   doc.sliceString(marks[0].to, marks[1].from),

@@ -261,7 +261,6 @@ try {
   expect(readFileSync(join(folder, "000-source_image", "图 1.gif"))).toEqual(
     Buffer.from(gif, "base64"),
   );
-  await r.keyboard.press("Enter");
   await r.locator(".paper.active .paper-mode").click();
   await expect(edit.locator(".picture img")).toBeVisible();
   await r.keyboard.press("Control+End");

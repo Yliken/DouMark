@@ -30,3 +30,17 @@ test("image settings preview each location, reject traversal and persist only on
   await open();
   await expect(select).toHaveValue("custom");
 });
+
+test("an image at the caret is visible immediately with no trailing character", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const body = page.locator(".cm-content");
+  await expect(body).toBeFocused();
+  const src =
+    "![示例](data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==)";
+  await page.keyboard.insertText(src);
+  await expect(body.locator(".picture img")).toBeVisible();
+  await page.locator(".paper-mode").click();
+  await expect(body).toHaveText(src);
+});
