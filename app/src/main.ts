@@ -4,6 +4,7 @@ import { Library, attempt } from "./library";
 import { Sheet, call } from "./files";
 import { el } from "./dom";
 const ws = new Workspace();
+performance.mark("doumark:editable");
 new Library(ws);
 const open = async () => {
   const path = await call<string | null>("pick_file");
