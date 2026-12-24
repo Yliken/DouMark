@@ -58,12 +58,19 @@ async function launch() {
   for (let i = 0; i < 180; i++) {
     if (proc.exitCode !== null) throw Error("App exited: " + proc.exitCode);
     try {
-      const j = await fetch(`http://127.0.0.1:${port}/json/version`);
-      if (j.ok) break;
+      const info = await fetch(`http://127.0.0.1:${port}/json/version`);
+      if (info.ok) {
+        browser = await chromium.connectOverCDP(
+          (await info.json()).webSocketDebuggerUrl,
+          { timeout: 1500 },
+        );
+        break;
+      }
     } catch {}
     await sleep(100);
   }
-  browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+  if (!browser?.isConnected())
+    throw Error("Test WebView debugger did not connect");
   const context = browser.contexts()[0];
   const p = context.pages()[0] ?? (await context.waitForEvent("page"));
   p.setDefaultTimeout(15000);
@@ -230,6 +237,31 @@ try {
   await expect(r.locator("#status")).toContainText("已自动保存");
   if (readFileSync(file, "utf8") !== raw + "本地修改")
     throw Error("Autosave changed untouched bytes");
+  for (const ext of ["pdf", "html"]) {
+    const format = ext.toUpperCase(),
+      dest = join(dir, "稿纸." + ext);
+    await r.keyboard.press("Alt+f");
+    await r.getByRole("menuitem", { name: `导出为 ${format}…` }).click();
+    execFileSync(
+      "powershell",
+      [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        resolve("tests/native-export-dialog.ps1"),
+        String(proc.pid),
+        `导出为 ${format}`,
+        dest,
+      ],
+      { timeout: 20000 },
+    );
+    await expect.poll(() => existsSync(dest), { timeout: 15000 }).toBe(true);
+    const content = readFileSync(dest);
+    if (ext === "pdf") expect(content.subarray(0, 5).toString()).toBe("%PDF-");
+    else expect(content.toString("utf8")).toContain("<h2>稿纸</h2>");
+    await expect(r.locator("#print-export")).toHaveCount(0);
+  }
   writeFileSync(file, "外部修改");
   await r.keyboard.insertText("继续写作");
   await expect(r.getByRole("alert")).toContainText("未覆盖");

@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod export;
 mod folders;
 use serde::Serialize;
 use std::{
@@ -150,6 +151,7 @@ async fn read_picture(
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            export::export_document,
             folders::pick_folder,
             folders::list_folder,
             folders::find_documents,

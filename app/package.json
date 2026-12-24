@@ -19,6 +19,7 @@
     "@lezer/common": "^1.5.7",
     "@lezer/markdown": "^1.8.3",
     "@tauri-apps/api": "^2.13.0",
+    "markdown-it": "^15.2.1",
     "quickjs-emscripten-core": "^0.32.0"
   },
   "devDependencies": {

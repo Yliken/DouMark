@@ -29,6 +29,10 @@ const open = () =>
     if (path) await ws.open(path);
   });
 const save = (copy = false) => attempt(() => ws.active.sheet.save(copy));
+const exportActive = (format: "pdf" | "html") => {
+  const sheet = ws.active.sheet;
+  attempt(async () => (await import("./export")).exportSheet(sheet, format));
+};
 const view = () => ws.active.paper.view;
 const focusPaper = () => view().focus();
 const travel = (forward = false) => {
@@ -73,6 +77,9 @@ mountMenubar(
         null,
         { label: "保存", shortcut: "Ctrl+S", run: () => save() },
         { label: "另存副本…", shortcut: "Ctrl+Shift+S", run: () => save(true) },
+        null,
+        { label: "导出为 PDF…", run: () => exportActive("pdf") },
+        { label: "导出为 HTML…", run: () => exportActive("html") },
       ],
     },
     {
