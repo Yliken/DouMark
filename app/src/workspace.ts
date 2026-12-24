@@ -124,6 +124,7 @@ export class Workspace {
     for (const p of this.panes) {
       p.node.classList.toggle("active", p === this.active);
       p.title.textContent = p.sheet.name;
+      p.paper.setLocation(p.sheet.path);
     }
     const { sheet: s, paper: p } = this.active;
     el("status").textContent =

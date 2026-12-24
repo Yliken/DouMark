@@ -112,12 +112,48 @@ async fn write_session(app: tauri::AppHandle, data: String) -> Result<(), String
     .map_err(|e| e.to_string())?
     .map_err(|e| e.to_string())
 }
+// Only raster images in the document's directory tree are eligible for preview.
+#[tauri::command]
+async fn read_picture(
+    document: std::path::PathBuf,
+    relative: std::path::PathBuf,
+) -> Result<tauri::ipc::Response, String> {
+    tauri::async_runtime::spawn_blocking(move || -> io::Result<tauri::ipc::Response> {
+        use std::io::Read;
+        let root = document
+            .canonicalize()?
+            .parent()
+            .ok_or(io::ErrorKind::InvalidInput)?
+            .to_owned();
+        let path = root.join(relative).canonicalize()?;
+        if !path.starts_with(&root) {
+            return Err(io::ErrorKind::PermissionDenied.into());
+        }
+        let mut bytes = Vec::new();
+        fs::File::open(path)?
+            .take(8 * 1024 * 1024 + 1)
+            .read_to_end(&mut bytes)?;
+        let raster = bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+            || bytes.starts_with(&[255, 216, 255])
+            || bytes.starts_with(b"GIF87a")
+            || bytes.starts_with(b"GIF89a")
+            || (bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP"));
+        if !raster || bytes.len() > 8 * 1024 * 1024 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        Ok(tauri::ipc::Response::new(bytes))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())
+}
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             folders::pick_folder,
             folders::list_folder,
             folders::find_documents,
+            read_picture,
             read_document,
             pick_file,
             save_document,

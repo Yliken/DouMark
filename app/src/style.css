@@ -256,3 +256,70 @@ input {
   white-space: nowrap;
   overflow: hidden;
 }
+.strong {
+  font-weight: 700;
+}
+.em {
+  font-style: italic;
+}
+.inline-code,
+.code-line {
+  font-family: Consolas, monospace;
+  background: var(--nav);
+}
+.cm-line.code-line {
+  padding-inline: 0.65em;
+}
+.quote {
+  color: var(--accent);
+}
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.picture {
+  color: var(--accent);
+  font-size: 0.88em;
+}
+.picture img {
+  max-width: 100%;
+  max-height: 220px;
+  vertical-align: middle;
+}
+.rule {
+  display: inline-block;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.table-row {
+  white-space: pre;
+}
+.table-head {
+  font-weight: 650;
+  color: var(--heading);
+}
+.table-cell {
+  display: inline-block;
+  min-width: 5.5em;
+  padding: 0 0.35em;
+}
+.table-edge {
+  color: var(--border);
+}
+.table-divider {
+  font-size: 0.45em;
+}
+.cm-editor .cm-tooltip {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.format-tools {
+  font: 13px var(--font);
+  padding: 2px;
+}
+.cm-line input[type="checkbox"] {
+  accent-color: var(--accent);
+}
