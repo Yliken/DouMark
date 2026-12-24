@@ -1,5 +1,6 @@
 import { Paper } from "./editor";
 import { Sheet, Recovery, loadSheet, message, type Snapshot } from "./files";
+import { imageInput } from "./images";
 import { el } from "./dom";
 export type Side = "current" | "right" | "below";
 type Position = { anchor: number; head: number; top: number; source: boolean };
@@ -52,7 +53,7 @@ export class Workspace {
       parent = node.querySelector<HTMLElement>(".editor")!,
       mode = node.querySelector<HTMLButtonElement>(".paper-mode")!,
       count = node.querySelector<HTMLButtonElement>(".paper-count")!,
-      paper = new Paper(s.doc, parent),
+      paper = new Paper(s.doc, parent, imageInput(s)),
       tab = { sheet: s, paper, node, title, mode, count };
     node.querySelector<HTMLButtonElement>(".paper-close")!.onclick = () =>
       this.close(tab);

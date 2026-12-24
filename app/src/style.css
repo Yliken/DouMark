@@ -467,3 +467,13 @@ input {
 .code-number { color: light-dark(#995221, #f0b18d); }
 .code-name { color: light-dark(#265e8a, #91c9ec); }
 .code-comment { color: light-dark(#66706c, #a5aea9); font-style: italic; }
+#settings {width:min(420px,94vw);padding:20px;}
+#settings-form {display:grid;gap:16px;}
+#settings-form h2 {margin:0;font-size:18px;}
+#settings-form fieldset {border:1px solid var(--border);border-radius:5px;min-width:0;padding:12px;}
+#settings-form legend {color:var(--accent);}
+#settings-form label {display:grid;gap:4px;margin-bottom:8px;}
+#settings-form select,#settings-form input {width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--border);padding:5px;}
+#settings-form p,#settings-form small {overflow-wrap:anywhere;font-size:12px;}
+#settings-form > div {display:flex;justify-content:flex-end;gap:8px;}
+#settings-form button[type=submit] {color:var(--paper);background:var(--accent);}

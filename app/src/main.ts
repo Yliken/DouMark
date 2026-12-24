@@ -10,6 +10,8 @@ import { el } from "./dom";
 import { initTitlebar } from "./titlebar";
 import { initThemes } from "./theme";
 import { mountMenubar, type MenuCommand } from "./menubar";
+import { openSettings } from "./settings";
+import { pickImages } from "./images";
 import { format } from "./markup";
 import { prefixParagraphs } from "./paragraph";
 
@@ -81,6 +83,8 @@ mountMenubar(
         null,
         { label: "导出为 PDF…", run: () => exportActive("pdf") },
         { label: "导出为 HTML…", run: () => exportActive("html") },
+        null,
+        { label: "设置…", run: () => openSettings(ws.active.sheet.name) },
       ],
     },
     {
@@ -130,6 +134,7 @@ mountMenubar(
         inline("加粗", "**", "Ctrl+B"),
         inline("斜体", "*", "Ctrl+I"),
         inline("插入链接…", "link", "Ctrl+K"),
+        { label: "插入图片…", run: () => pickImages(view(), ws.active.sheet) },
       ],
     },
     {

@@ -80,9 +80,15 @@ class Picture extends WidgetType {
     if (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(this.source))
       image.src = this.source;
     else if (this.file && !/^\w+:|^[/\\]/.test(this.source)) {
+      let relative = this.source;
+      try {
+        relative = decodeURIComponent(relative);
+      } catch {
+        /* Literal percent in a user-authored path. */
+      }
       call<ArrayBuffer>("read_picture", {
         document: this.file,
-        relative: this.source,
+        relative,
       })
         .then((bytes) => {
           if (box.isConnected) {

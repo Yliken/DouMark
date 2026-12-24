@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod export;
 mod folders;
+mod pictures;
 use serde::Serialize;
 use std::{
     fs,
@@ -132,14 +133,9 @@ async fn read_picture(
         }
         let mut bytes = Vec::new();
         fs::File::open(path)?
-            .take(8 * 1024 * 1024 + 1)
+            .take((pictures::LIMIT + 1) as u64)
             .read_to_end(&mut bytes)?;
-        let raster = bytes.starts_with(b"\x89PNG\r\n\x1a\n")
-            || bytes.starts_with(&[255, 216, 255])
-            || bytes.starts_with(b"GIF87a")
-            || bytes.starts_with(b"GIF89a")
-            || (bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP"));
-        if !raster || bytes.len() > 8 * 1024 * 1024 {
+        if pictures::raster(&bytes).is_none() || bytes.len() > pictures::LIMIT {
             return Err(io::ErrorKind::InvalidData.into());
         }
         Ok(tauri::ipc::Response::new(bytes))
@@ -156,6 +152,7 @@ fn main() {
             folders::list_folder,
             folders::create_entry,
             folders::find_documents,
+            pictures::store_picture,
             read_picture,
             read_document,
             pick_file,

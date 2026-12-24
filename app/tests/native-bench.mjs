@@ -237,6 +237,34 @@ try {
   await expect(r.locator("#status")).toContainText("已自动保存");
   if (readFileSync(file, "utf8") !== raw + "本地修改")
     throw Error("Autosave changed untouched bytes");
+  // Real WebView file paste, native storage and reading a percent-encoded local URL.
+  const gif = "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+  const edit = r.locator(".paper.active .cm-content");
+  await edit.evaluate((node, data) => {
+    const dt = new DataTransfer();
+    dt.items.add(
+      new File(
+        [Uint8Array.from(atob(data), (c) => c.charCodeAt(0))],
+        "图 1.gif",
+        { type: "image/gif" },
+      ),
+    );
+    node.dispatchEvent(
+      new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: dt,
+      }),
+    );
+  }, gif);
+  await expect(edit).toContainText("000-source_image/");
+  expect(readFileSync(join(folder, "000-source_image", "图 1.gif"))).toEqual(
+    Buffer.from(gif, "base64"),
+  );
+  await r.keyboard.press("Enter");
+  await r.locator(".paper.active .paper-mode").click();
+  await expect(edit.locator(".picture img")).toBeVisible();
+  await r.keyboard.press("Control+End");
   for (const ext of ["pdf", "html"]) {
     const format = ext.toUpperCase(),
       dest = join(dir, "稿纸." + ext);
@@ -259,7 +287,12 @@ try {
     await expect.poll(() => existsSync(dest), { timeout: 15000 }).toBe(true);
     const content = readFileSync(dest);
     if (ext === "pdf") expect(content.subarray(0, 5).toString()).toBe("%PDF-");
-    else expect(content.toString("utf8")).toContain("<h2>稿纸</h2>");
+    else {
+      expect(content.toString("utf8")).toContain("<h2>稿纸</h2>");
+      expect(content.toString("utf8")).toContain(
+        "data:image/gif;base64," + gif,
+      );
+    }
     await expect(r.locator("#print-export")).toHaveCount(0);
   }
   writeFileSync(file, "外部修改");
