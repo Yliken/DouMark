@@ -1,0 +1,133 @@
+:root {
+  --paper: #faf9f5;
+  --ink: #333a35;
+  --heading: #243c31;
+  --accent: #426754;
+  --nav: #f1f2eb;
+  --selection: #cde1cf;
+  --border: #b8c2b566;
+  --font: "Microsoft YaHei UI", system-ui, sans-serif;
+  --gap: 18px;
+  color-scheme: light;
+  font: 14px var(--font);
+  color: var(--ink);
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+header,
+footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gap);
+  gap: var(--gap);
+  border-bottom: 1px solid var(--border);
+  min-height: 48px;
+}
+header strong {
+  font:
+    600 21px Georgia,
+    serif;
+  color: var(--heading);
+}
+footer {
+  border: 0;
+  border-top: 1px solid var(--border);
+  justify-content: space-between;
+  min-height: 36px;
+  font-size: 12px;
+}
+button {
+  border: none;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  border-radius: 4px;
+  padding: 0.45em 0.65em;
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible {
+  background: var(--nav);
+  color: var(--accent);
+}
+main {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+}
+.paper {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.paper h2 {
+  margin: 0;
+  padding: 14px var(--gap) 8px;
+  color: var(--heading);
+  font: 500 14px var(--font);
+}
+.paper h2::after {
+  content: "";
+  display: block;
+  margin-top: 7px;
+  width: 26px;
+  height: 2px;
+  background: var(--accent);
+}
+.editor,
+.cm-editor {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.cm-editor .cm-scroller {
+  font: 17px/1.75 var(--font);
+  overflow: auto;
+}
+.cm-editor .cm-content {
+  flex: 1;
+  max-width: calc(40em + 2 * var(--gap));
+  min-height: 100%;
+  margin: auto;
+  padding: 1em var(--gap) 30vh;
+  align-self: flex-start;
+  caret-color: var(--accent);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-editor .cm-line {
+  padding: 0;
+}
+.cm-content ::selection,
+.cm-content::selection {
+  background: var(--selection);
+}
+.cm-editor.source .cm-scroller {
+  font-family: Consolas, monospace;
+}
+.heading {
+  font-weight: 650;
+  color: var(--heading);
+  font-size: 1.15em;
+}
+.heading.h1 {
+  font-size: 1.65em;
+}
+.heading.h2 {
+  font-size: 1.38em;
+}
+.bullet {
+  color: var(--accent);
+}
