@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod folders;
 use serde::Serialize;
 use std::{
     fs,
@@ -114,6 +115,9 @@ async fn write_session(app: tauri::AppHandle, data: String) -> Result<(), String
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            folders::pick_folder,
+            folders::list_folder,
+            folders::find_documents,
             read_document,
             pick_file,
             save_document,

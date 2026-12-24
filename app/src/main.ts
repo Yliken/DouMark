@@ -1,82 +1,34 @@
 ﻿import "./style.css";
-import { Paper } from "./editor";
-import {
-  Sheet,
-  Recovery,
-  call,
-  loadSheet,
-  message,
-  type Snapshot,
-} from "./files";
-let sheet = new Sheet(),
-  paper: Paper;
-const recovered: Sheet[] = [];
-const recovery = new Recovery(() =>
-  [sheet, ...recovered].map((s) => s.snapshot()),
-);
-function render() {
-  document.querySelector("h2")!.textContent = sheet.name;
-  document.querySelector("#status")!.textContent =
-    `${sheet.name} · ${sheet.saving ? "保存中" : sheet.dirty ? "已修改" : sheet.path ? "已保存" : "未保存"} · ${sheet.doc.state.doc.length} 字`;
-  document
-    .querySelector("#mode")!
-    .setAttribute("aria-pressed", String(paper.source));
-}
-function mount(s: Sheet) {
-  paper?.destroy();
-  sheet = s;
-  paper = new Paper(s.doc, document.querySelector(".editor")!);
-  s.doc.onChange = () => {
-    render();
-    recovery.schedule();
-  };
-  render();
-  paper.view.focus();
-}
-async function open() {
+import { Workspace } from "./workspace";
+import { Library, attempt } from "./library";
+import { Sheet, call } from "./files";
+import { el } from "./dom";
+const ws = new Workspace();
+new Library(ws);
+const open = async () => {
   const path = await call<string | null>("pick_file");
-  if (!path) return;
-  const next = await loadSheet(path);
-  if (sheet.dirty || (!sheet.path && sheet.doc.state.doc.length))
-    recovered.push(sheet);
-  mount(next);
-  recovery.schedule();
-}
-function action(f: () => Promise<unknown>) {
-  void f().catch((e) => message(String(e)));
-}
-document.querySelector("#open")!.addEventListener("click", () => action(open));
-document
-  .querySelector("#save")!
-  .addEventListener("click", () => action(() => sheet.save()));
-document
-  .querySelector("#copy")!
-  .addEventListener("click", () => action(() => sheet.save(true)));
+  if (path) await ws.open(path);
+};
+const actions: Record<string, () => void> = {
+  open: () => attempt(open),
+  save: () => attempt(() => ws.active.sheet.save()),
+  copy: () => attempt(() => ws.active.sheet.save(true)),
+  new: () => ws.show(new Sheet()),
+  right: () => ws.show(ws.active.sheet, "right"),
+  below: () => ws.show(ws.active.sheet, "below"),
+  mode: () => ws.toggleMode(),
+};
+for (const [key, fn] of Object.entries(actions))
+  el(key).onclick = () => {
+    el("menu").hidePopover();
+    fn();
+  };
 addEventListener("keydown", (e) => {
   if (e.isComposing || !(e.ctrlKey || e.metaKey)) return;
-  if (e.key.toLowerCase() === "s") {
+  const key = e.key.toLowerCase();
+  if (key === "s" || key === "o") {
     e.preventDefault();
-    action(() => sheet.save(e.shiftKey));
-  }
-  if (e.key.toLowerCase() === "o") {
-    e.preventDefault();
-    action(open);
+    actions[key === "s" ? (e.shiftKey ? "copy" : "save") : "open"]();
   }
 });
-document.querySelector("#mode")!.addEventListener("click", () => {
-  paper.setSource(!paper.source);
-  paper.view.focus();
-  render();
-});
-mount(sheet);
-action(async () => {
-  const items = (await recovery.read()) as Snapshot[] | null;
-  if (items) {
-    const sheets = items.map((s) => new Sheet(s.path, s.text, s.expected));
-    if (!sheet.dirty && sheets[0]) mount(sheets.shift()!);
-    recovered.push(...sheets);
-  }
-  recovery.ready = true;
-  await recovery.protectClose();
-  recovery.schedule();
-});
+attempt(() => ws.restore());

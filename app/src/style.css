@@ -131,3 +131,128 @@ main {
 .bullet {
   color: var(--accent);
 }
+[hidden] {
+  display: none !important;
+}
+.spacer {
+  flex: 1;
+}
+#papers {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+#papers[data-axis="below"] {
+  flex-direction: column;
+}
+.paper + .paper {
+  border-left: 1px solid var(--border);
+}
+#papers[data-axis="below"] > .paper + .paper {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+}
+.paper h2 {
+  position: relative;
+}
+.paper h2 button {
+  position: absolute;
+  right: 10px;
+  top: 7px;
+}
+.paper:only-child h2 button {
+  display: none;
+}
+.paper:not(.active) h2::after {
+  background: transparent;
+}
+.paper .editor {
+  height: 0;
+}
+#sidebar {
+  flex: none;
+  width: clamp(145px, 20vw, 245px);
+  padding: 12px;
+  overflow: auto;
+  background: var(--nav);
+  border-right: 1px solid var(--border);
+}
+h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+details > div {
+  padding-left: 0.7em;
+}
+summary {
+  cursor: pointer;
+  padding: 0.4em;
+}
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.entry > button:first-child {
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.entry-menu {
+  grid-column: span 2;
+  border-left: 2px solid var(--accent);
+}
+#menu,
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+}
+#menu {
+  position: absolute;
+  inset: 44px var(--gap) auto auto;
+  margin: 0;
+  min-width: 180px;
+}
+#menu button,
+#results button {
+  display: block;
+  text-align: left;
+  width: 100%;
+}
+#results {
+  max-height: 55vh;
+  overflow: auto;
+}
+dialog form {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+input {
+  padding: 0.45em;
+  color: inherit;
+  background: var(--paper);
+  font: inherit;
+  border: 1px solid var(--border);
+}
+#notice {
+  padding: 0.5em var(--gap);
+  color: var(--heading);
+  background: var(--nav);
+}
+#mode[aria-pressed="true"] {
+  color: var(--accent);
+}
+#status {
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}

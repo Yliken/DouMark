@@ -7,23 +7,48 @@
   </head>
   <body>
     <header>
-      <strong>DouMark</strong>
-      <nav>
-        <button id="open">打开文档</button><button id="save">保存</button
+      <strong>DouMark</strong
+      ><button id="folder" title="打开本地文件夹">打开文件夹 ▾</button>
+      <div class="spacer"></div>
+      <button id="find">查找文档</button
+      ><button popovertarget="menu">更多 ▾</button>
+      <nav popover id="menu">
+        <button id="new">新建稿纸</button
+        ><button id="open">打开文档　Ctrl+O</button
+        ><button id="save">保存　Ctrl+S</button
         ><button id="copy">另存副本</button>
+        <hr />
+        <button id="right">在右侧对照当前稿</button
+        ><button id="below">在下方对照当前稿</button>
       </nav>
     </header>
-    <aside id="notice" role="alert" hidden></aside>
+    <div id="notice" role="alert" hidden></div>
     <main>
-      <section class="paper">
-        <h2>未命名</h2>
-        <div class="editor"></div>
-      </section>
+      <aside id="sidebar" hidden>
+        <h3>文档</h3>
+        <div id="tree"></div>
+        <h3>已打开</h3>
+        <div id="recent"></div>
+      </aside>
+      <div id="papers"></div>
     </main>
     <footer>
-      <span id="status" aria-live="polite"></span
+      <button id="toggle" aria-controls="sidebar">文档栏</button
+      ><span id="status" aria-live="polite"></span
       ><button id="mode">排版编辑 ⇄ Markdown 原文</button>
     </footer>
+    <dialog id="search">
+      <form method="dialog">
+        <label
+          >查找文档
+          <input
+            id="query"
+            autocomplete="off"
+            placeholder="输入文件名" /></label
+        ><button>关闭</button>
+      </form>
+      <div id="results"></div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

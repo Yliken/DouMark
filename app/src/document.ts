@@ -1,4 +1,4 @@
-import {
+﻿import {
   EditorState,
   EditorSelection,
   MapMode,
@@ -8,10 +8,32 @@ import {
   Text,
   type TransactionSpec,
 } from "@codemirror/state";
-import { history, invertedEffects, undo, redo } from "@codemirror/commands";
+import {
+  history,
+  isolateHistory,
+  invertedEffects,
+  undo,
+  redo,
+} from "@codemirror/commands";
 import type { EditorView } from "@codemirror/view";
 
 type Ending = { pos: number; value: string };
+const count = (text: Text) => {
+  let n = 0;
+  for (const chunk of text) {
+    for (const ch of chunk) if (!/\s/u.test(ch)) n++;
+  }
+  return n;
+};
+const characters = StateField.define<number>({
+  create: (s) => count(s.doc),
+  update(value, tr) {
+    tr.changes.iterChanges((a, b, _c, _d, insert) => {
+      value += count(insert) - count(tr.startState.doc.slice(a, b));
+    });
+    return value;
+  },
+});
 const restore = StateEffect.define<readonly Ending[]>();
 const endings = StateField.define<readonly Ending[]>({
   create: () => [],
@@ -35,6 +57,7 @@ export class Manuscript {
   readonly newline: string;
   private baseline: Text;
   private baseEnds: readonly Ending[];
+  private lastOrigin?: EditorView;
   onChange = () => {};
   constructor(source = "") {
     this.bom = source.startsWith("\uFEFF") ? "\uFEFF" : "";
@@ -51,6 +74,7 @@ export class Manuscript {
       doc,
       extensions: [
         history(),
+        characters,
         endings.init(() => marks),
         invertedEffects.of((tr) =>
           tr.docChanged &&
@@ -80,6 +104,9 @@ export class Manuscript {
     this.baseEnds = state.field(endings);
     this.onChange();
   }
+  get characters() {
+    return this.state.field(characters);
+  }
   get dirty() {
     const marks = this.state.field(endings);
     return (
@@ -103,11 +130,14 @@ export class Manuscript {
       this.state.update({
         changes: tr.changes,
         selection: tr.newSelection,
+        annotations:
+          view === this.lastOrigin ? [] : isolateHistory.of("before"),
         userEvent: tr.annotation(Transaction.userEvent),
       }),
       view,
       false,
     );
+    this.lastOrigin = view;
   }
   edit(spec: TransactionSpec) {
     this.publish(this.state.update(spec));
