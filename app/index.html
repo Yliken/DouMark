@@ -34,6 +34,7 @@
             type="file"
             accept="application/json,.json"
         /></label>
+        <button id="plugin-manager">插件管理</button>
       </nav>
     </header>
     <div id="notice" role="alert" hidden></div>
@@ -43,12 +44,16 @@
         <div id="tree"></div>
         <h3>已打开</h3>
         <div id="recent"></div>
+        <div id="plugin-sidebar"></div>
       </aside>
       <div id="papers"></div>
+      <div id="plugin-workspace"></div>
     </main>
+    <div id="plugin-bottom"></div>
     <footer>
       <button id="toggle" aria-controls="sidebar">文档栏</button
       ><span id="status" aria-live="polite"></span
+      ><span id="plugin-status"></span
       ><button id="mode">排版编辑 ⇄ Markdown 原文</button>
     </footer>
     <dialog id="search">
@@ -62,6 +67,18 @@
         ><button>关闭</button>
       </form>
       <div id="results"></div>
+    </dialog>
+    <dialog id="plugins">
+      <form method="dialog">
+        <h3>插件管理</h3>
+        <button>关闭</button>
+      </form>
+      <p>插件默认不能读取稿纸。授权仅限所选文档和本次运行。</p>
+      <div id="plugin-list"></div>
+      <button id="plugin-sample">添加示例插件</button
+      ><label class="file-setting"
+        >导入本地插件 JS<input id="plugin-file" type="file" accept=".js"
+      /></label>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

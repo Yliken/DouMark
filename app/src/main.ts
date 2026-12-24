@@ -34,3 +34,13 @@ addEventListener("keydown", (e) => {
 attempt(() => ws.restore());
 import { initThemes } from "./theme";
 initThemes();
+requestAnimationFrame(() =>
+  setTimeout(
+    () =>
+      attempt(async () => {
+        const { initPlugins } = await import("./plugins/host");
+        initPlugins(ws);
+      }),
+    0,
+  ),
+);

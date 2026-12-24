@@ -349,3 +349,41 @@ input {
 .file-setting:focus-within {
   outline: 1px solid var(--accent);
 }
+.plugin-panel {
+  background: var(--nav);
+  padding: 8px var(--gap);
+  color: var(--ink);
+  overflow: auto;
+}
+.plugin-panel h3,
+.plugin-panel p {
+  margin: 0.2em 0;
+}
+.plugin-panel button {
+  border: 1px solid var(--border);
+}
+#plugin-workspace:not(:empty) {
+  width: 24%;
+  overflow: auto;
+  border-left: 1px solid var(--border);
+}
+#plugin-bottom {
+  max-height: 25vh;
+  overflow: auto;
+}
+#plugin-status > span + span {
+  margin-left: 0.5em;
+}
+#plugins {
+  max-width: min(90vw, 650px);
+}
+#plugin-list section {
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+#plugin-list strong {
+  margin-right: 8px;
+}
+#plugins .file-setting {
+  display: inline-block;
+}
