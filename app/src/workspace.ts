@@ -78,6 +78,7 @@ export class Workspace {
   private register(s: Sheet) {
     this.sheets.add(s);
     s.doc.onChange = () => {
+      s.scheduleAutoSave();
       this.render();
       this.recovery.schedule();
     };
@@ -127,14 +128,24 @@ export class Workspace {
       p.paper.setLocation(p.sheet.path);
     }
     const { sheet: s, paper: p } = this.active;
+    const status = s.saving
+      ? "保存中"
+      : s.autoSavePaused
+        ? "自动保存暂停"
+        : s.dirty
+          ? "已修改"
+          : s.lastSaveAutomatic
+            ? "已自动保存"
+            : s.path
+              ? "已保存"
+              : "未保存";
     el("status").textContent =
-      `${s.name} · ${s.saving ? "保存中" : s.dirty ? "已修改" : s.path ? "已保存" : "未保存"} · ${s.doc.characters} 字`;
+      `${s.name} · ${status}${s.path ? "" : " · 草稿自动暂存"} · ${s.doc.characters} 字`;
     el("mode").textContent = p.source
       ? "Markdown 原文 ⇄ 排版编辑"
       : "排版编辑 ⇄ Markdown 原文";
     el("mode").setAttribute("aria-pressed", String(p.source));
-    el("folder-name").textContent =
-      this.root?.split(/[\\/]/).pop() || "文档";
+    el("folder-name").textContent = this.root?.split(/[\\/]/).pop() || "文档";
     this.onRender();
   }
   async open(path: string, side: Side = "current") {
@@ -199,7 +210,10 @@ export class Workspace {
       this.onSheets();
     }
     this.recovery.ready = true;
-    await this.recovery.protectClose();
+    for (const sheet of this.sheets) sheet.scheduleAutoSave();
+    await this.recovery.protectClose(async () => {
+      await Promise.all([...this.sheets].map((s) => s.flushAutoSave()));
+    });
     this.recovery.schedule();
   }
 }

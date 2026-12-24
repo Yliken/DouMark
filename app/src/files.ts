@@ -23,6 +23,10 @@ export class Sheet {
   doc: Manuscript;
   saving = false;
   recoveredDirty: boolean;
+  autoSavePaused = false;
+  lastSaveAutomatic = false;
+  private timer = 0;
+  private pending: Promise<void> = Promise.resolve();
   constructor(
     public path: string | null = null,
     text = "",
@@ -44,8 +48,39 @@ export class Sheet {
       expected: this.expected,
     };
   }
-  async save(copy = false) {
-    if (this.saving) return;
+  scheduleAutoSave() {
+    clearTimeout(this.timer);
+    if (
+      native &&
+      this.path &&
+      this.dirty &&
+      !this.saving &&
+      !this.autoSavePaused
+    )
+      this.timer = window.setTimeout(() => void this.flushAutoSave(), 900);
+  }
+  async flushAutoSave() {
+    clearTimeout(this.timer);
+    if (this.saving) await this.pending.catch(() => {});
+    if (native && this.path && this.dirty && !this.autoSavePaused) {
+      try {
+        await this.save(false, true);
+      } catch (err) {
+        message(`${this.name} 自动保存暂停：${err}`);
+      }
+    }
+  }
+  save(copy = false, automatic = false): Promise<void> {
+    if (this.saving)
+      return this.pending
+        .catch(() => {})
+        .then(() => {
+          if (copy || this.dirty) return this.save(copy, automatic);
+        });
+    clearTimeout(this.timer);
+    return (this.pending = this.write(copy, automatic));
+  }
+  private async write(copy: boolean, automatic: boolean) {
     this.saving = true;
     this.doc.onChange();
     const state = this.doc.state,
@@ -60,9 +95,14 @@ export class Sheet {
         this.path = path;
         this.expected = text;
         this.recoveredDirty = false;
+        this.autoSavePaused = false;
+        this.lastSaveAutomatic = automatic;
         this.doc.markSaved(state);
-        message("");
+        if (!automatic) message("");
       }
+    } catch (error) {
+      if (this.path && !copy) this.autoSavePaused = true;
+      throw error;
     } finally {
       this.saving = false;
       this.doc.onChange();
@@ -108,13 +148,14 @@ export class Recovery<T> {
       .catch(() => {})
       .then(() => call<void>("write_session", { data })));
   }
-  async protectClose() {
+  async protectClose(beforeClose: () => Promise<void>) {
     if (native) {
       const { getCurrentWindow } = await import("@tauri-apps/api/window");
       const win = getCurrentWindow();
       await win.onCloseRequested(async (e) => {
         e.preventDefault();
         try {
+          await beforeClose();
           await this.flush();
           await win.destroy();
         } catch (err) {

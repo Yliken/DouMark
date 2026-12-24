@@ -227,8 +227,11 @@ try {
     throw Error("Roundtrip changed bytes");
   await r.keyboard.press("Control+End");
   await r.keyboard.insertText("本地修改");
+  await expect(r.locator("#status")).toContainText("已自动保存");
+  if (readFileSync(file, "utf8") !== raw + "本地修改")
+    throw Error("Autosave changed untouched bytes");
   writeFileSync(file, "外部修改");
-  await r.keyboard.press("Control+s");
+  await r.keyboard.insertText("继续写作");
   await expect(r.getByRole("alert")).toContainText("未覆盖");
   if (readFileSync(file, "utf8") !== "外部修改")
     throw Error("External edit lost");
