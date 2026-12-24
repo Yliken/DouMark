@@ -6,9 +6,12 @@ import {
 } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { defaultKeymap } from "@codemirror/commands";
+import { LanguageDescription } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { Manuscript } from "./document";
 import { rich, formatTools, fileLocation } from "./markup";
+import { codeHighlight, codeLanguages, fenceNavigation } from "./code";
+const richMode = [rich, Prec.highest(fenceNavigation)];
 export class Paper {
   readonly view: EditorView;
   source = false;
@@ -25,9 +28,15 @@ export class Paper {
       state: EditorState.create({
         doc: doc.state.doc,
         extensions: [
-          markdown({ base: markdownLanguage, completeHTMLTags: false }),
+          markdown({
+            base: markdownLanguage,
+            codeLanguages: (name) =>
+              LanguageDescription.matchLanguageName(codeLanguages, name, false),
+            completeHTMLTags: false,
+          }),
           EditorView.lineWrapping,
-          this.mode.of(rich),
+          this.mode.of(richMode),
+          codeHighlight,
           this.location.of(fileLocation.of(null)),
           formatTools,
           Prec.high(
@@ -69,7 +78,7 @@ export class Paper {
     if (value === this.source) return;
     const { view } = this;
     const reconfigure = this.mode.reconfigure(
-      value ? EditorView.editorAttributes.of({ class: "source" }) : rich,
+      value ? EditorView.editorAttributes.of({ class: "source" }) : richMode,
     );
     this.source = value;
     view.dispatch({

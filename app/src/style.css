@@ -451,3 +451,9 @@ input {
 #plugins .file-setting {
   display: inline-block;
 }
+.code-info { color: var(--accent); font-size: .85em; font-weight: 600; }
+.code-keyword { color: light-dark(#794298, #d7a3f2); }
+.code-string { color: light-dark(#286344, #9ace9a); }
+.code-number { color: light-dark(#995221, #f0b18d); }
+.code-name { color: light-dark(#265e8a, #91c9ec); }
+.code-comment { color: light-dark(#66706c, #a5aea9); font-style: italic; }

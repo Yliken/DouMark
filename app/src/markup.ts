@@ -1,4 +1,4 @@
-﻿import { Facet, type Range } from "@codemirror/state";
+import { Facet, type Range } from "@codemirror/state";
 import {
   Decoration,
   EditorView,
@@ -9,6 +9,7 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from "@codemirror/view";
+import { IterMode } from "@lezer/common";
 import { syntaxTree } from "@codemirror/language";
 import { call } from "./files";
 import { button } from "./dom";
@@ -132,6 +133,7 @@ function decorate(view: EditorView) {
     syntaxTree(view.state).iterate({
       from,
       to,
+      mode: IterMode.IgnoreMounts,
       enter(n) {
         const val = () => doc.sliceString(n.from, n.to);
         const heading = /^(?:ATX|Setext)Heading([1-6])$/.exec(n.name);
@@ -170,6 +172,9 @@ function decorate(view: EditorView) {
               );
             break;
           }
+          case "CodeInfo":
+            mark(n.from, n.to, "code-info");
+            break;
           case "EmphasisMark":
           case "CodeMark": {
             const span = n.node.parent;
