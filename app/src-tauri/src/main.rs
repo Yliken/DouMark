@@ -1,4 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod charset;
+use charset::Charset;
 mod export;
 mod folders;
 mod pictures;
@@ -13,15 +15,16 @@ use std::{
 struct Opened {
     path: String,
     text: String,
+    encoding: Charset,
 }
 
-fn replace_file(path: &Path, text: &str, expected: Option<&str>) -> io::Result<()> {
+fn replace_file(path: &Path, text: &[u8], expected: Option<&[u8]>) -> io::Result<()> {
     let mut temp =
         tempfile::NamedTempFile::new_in(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
-    temp.write_all(text.as_bytes())?;
+    temp.write_all(text)?;
     temp.as_file().sync_all()?;
     if let Some(previous) = expected {
-        if fs::read(path).ok().as_deref() != Some(previous.as_bytes()) {
+        if fs::read(path).ok().as_deref() != Some(previous) {
             return Err(io::Error::other(
                 "磁盘文件已更改或移除；请另存副本，原文件未覆盖。",
             ));
@@ -35,7 +38,12 @@ fn replace_file(path: &Path, text: &str, expected: Option<&str>) -> io::Result<(
 #[tauri::command]
 async fn read_document(path: String) -> Result<Opened, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        fs::read_to_string(&path).map(|text| Opened { path, text })
+        let (encoding, text) = Charset::detect(&fs::read(&path)?)?;
+        Ok::<_, io::Error>(Opened {
+            path,
+            text,
+            encoding,
+        })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -54,6 +62,7 @@ async fn save_document(
     path: Option<String>,
     text: String,
     expected: Option<String>,
+    encoding: Option<Charset>,
 ) -> Result<Option<String>, String> {
     let (path, expected) = match path {
         Some(p) => (p, expected),
@@ -73,7 +82,9 @@ async fn save_document(
         }
     };
     tauri::async_runtime::spawn_blocking(move || {
-        replace_file(Path::new(&path), &text, expected.as_deref()).map(|_| Some(path))
+        let enc = encoding.unwrap_or_default();
+        let previous = expected.as_deref().map(|s| enc.encode(s)).transpose()?;
+        replace_file(Path::new(&path), &enc.encode(&text)?, previous.as_deref()).map(|_| Some(path))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -171,14 +182,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("文.md");
         let original = "\u{feff}一\r\n二\n";
-        replace_file(&path, original, None).unwrap();
-        assert!(replace_file(&path, "x", None).is_err());
+        replace_file(&path, original.as_bytes(), None).unwrap();
+        assert!(replace_file(&path, b"x", None).is_err());
         fs::write(&path, "external").unwrap();
-        assert!(replace_file(&path, "x", Some(original)).is_err());
+        assert!(replace_file(&path, b"x", Some(original.as_bytes())).is_err());
         assert_eq!(fs::read(&path).unwrap(), b"external");
-        replace_file(&path, original, Some("external")).unwrap();
+        replace_file(&path, original.as_bytes(), Some(b"external")).unwrap();
         assert_eq!(fs::read(&path).unwrap(), original.as_bytes());
         fs::remove_file(&path).unwrap();
-        assert!(replace_file(&path, "x", Some(original)).is_err())
+        assert!(replace_file(&path, b"x", Some(original.as_bytes())).is_err())
     }
 }

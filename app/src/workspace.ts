@@ -148,7 +148,7 @@ export class Workspace {
               ? "已保存"
               : "未保存";
     el("status").textContent =
-      `${s.name} · ${status}${s.path ? "" : " · 草稿自动暂存"} · ${s.doc.characters} 字`;
+      `${s.name} · ${status}${s.path ? "" : " · 草稿自动暂存"} · ${s.doc.characters} 字 · ${s.encoding}`;
     count.title = `${status} · 查看文档信息`;
     count.toggleAttribute("data-modified", s.dirty);
     el("folder-name").textContent = this.root?.split(/[\\/]/).pop() || "文档";
@@ -199,7 +199,7 @@ export class Workspace {
     if (items) {
       const session = Array.isArray(items) ? null : items;
       const docs = (session?.docs ?? (items as Snapshot[])).map(
-        (d) => new Sheet(d.path, d.text, d.expected),
+        (d) => new Sheet(d.path, d.text, d.expected, d.encoding),
       );
       docs.forEach((d) => this.register(d));
       if (initial === this.active && !initial.sheet.dirty && docs.length) {

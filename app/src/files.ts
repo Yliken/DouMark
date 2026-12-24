@@ -14,10 +14,12 @@ export function call<T>(
     ? invoke(cmd, args)
     : Promise.reject(new Error("本地文件操作请使用 DouMark 桌面窗口。"));
 }
+type Charset = "UTF-8" | "UTF-16 LE" | "UTF-16 BE" | "GB18030";
 export interface Snapshot {
   path: string | null;
   text: string;
   expected: string | null;
+  encoding?: Charset;
 }
 export class Sheet {
   doc: Manuscript;
@@ -31,6 +33,7 @@ export class Sheet {
     public path: string | null = null,
     text = "",
     public expected: string | null = path ? text : null,
+    public encoding: Charset = "UTF-8",
   ) {
     this.doc = new Manuscript(text);
     this.recoveredDirty = path !== null && text !== expected;
@@ -46,6 +49,7 @@ export class Sheet {
       path: this.path,
       text: this.doc.serialize(),
       expected: this.expected,
+      encoding: this.encoding,
     };
   }
   scheduleAutoSave() {
@@ -90,9 +94,11 @@ export class Sheet {
         path: copy ? null : this.path,
         text,
         expected: copy ? null : this.expected,
+        encoding: copy ? "UTF-8" : this.encoding,
       });
       if (path !== null) {
         this.path = path;
+        if (copy) this.encoding = "UTF-8";
         this.expected = text;
         this.recoveredDirty = false;
         this.autoSavePaused = false;
@@ -110,10 +116,14 @@ export class Sheet {
   }
 }
 export async function loadSheet(path: string) {
-  const data = await call<{ path: string; text: string }>("read_document", {
-    path,
-  });
-  return new Sheet(data.path, data.text);
+  const data = await call<{ path: string; text: string; encoding?: Charset }>(
+    "read_document",
+    {
+      path,
+    },
+  );
+  message("");
+  return new Sheet(data.path, data.text, data.text, data.encoding);
 }
 const key = "doumark.session.v1";
 /** Serialize disk writes so a slow earlier write can never replace a newer draft. */

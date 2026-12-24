@@ -12,6 +12,7 @@ tauri = { version = "2", features = [] }
 rfd = "0.15"
 serde = { version = "1", features = ["derive"] }
 tempfile = "3"
+encoding_rs = "0.8"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
