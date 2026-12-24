@@ -100,6 +100,9 @@ class Picture extends WidgetType {
 function decorate(view: EditorView) {
   const ranges: Range<Decoration>[] = [],
     doc = view.state.doc;
+  // Positions on either side of a hidden delimiter must be reachable by mouse or arrow.
+  const head = view.hasFocus ? view.state.selection.main.head : -1;
+  const at = (from: number, to: number) => from <= head && head <= to;
   const line = (p: number, css: string) =>
     ranges.push(Decoration.line({ class: css }).range(doc.lineAt(p).from));
   const mark = (
@@ -113,8 +116,16 @@ function decorate(view: EditorView) {
         Decoration.mark({ class: css, attributes: attrs }).range(a, b),
       );
   };
-  const replace = (a: number, b: number, widget?: WidgetType) => {
-    if (b > a)
+  const marker = (
+    a: number,
+    b: number,
+    {
+      reveal = at(a, b),
+      widget,
+    }: { reveal?: boolean; widget?: WidgetType } = {},
+  ) => {
+    if (reveal) mark(a, b, "md-marker");
+    else if (b > a)
       ranges.push(Decoration.replace({ widget, atomic: true }).range(a, b));
   };
   for (const { from, to } of view.visibleRanges)
@@ -133,30 +144,42 @@ function decorate(view: EditorView) {
               /[ \t]/.test(doc.sliceString(end, end + 1))
             )
               end++;
-            replace(n.from, end);
+            marker(n.from, end);
             break;
           }
           case "ListMark":
             if (/^[-*+]$/.test(val()))
-              replace(n.from, n.to, new Glyph("•", "bullet"));
+              marker(n.from, n.to, { widget: new Glyph("•", "bullet") });
             break;
           case "TaskMarker":
-            replace(n.from, n.to, new Task(/x/i.test(val())));
+            marker(n.from, n.to, { widget: new Task(/x/i.test(val())) });
             break;
           case "QuoteMark":
             line(n.from, "quote");
-            replace(n.from, n.to, new Glyph("│", "bullet"));
+            marker(n.from, n.to, { widget: new Glyph("│", "bullet") });
             break;
           case "StrongEmphasis":
-            mark(n.from, n.to, "strong");
+          case "Emphasis": {
+            const open = n.node.firstChild,
+              close = n.node.lastChild;
+            if (open && close)
+              mark(
+                open.to,
+                close.from,
+                n.name === "Emphasis" ? "em" : "strong",
+              );
             break;
-          case "Emphasis":
-            mark(n.from, n.to, "em");
-            break;
+          }
           case "EmphasisMark":
-          case "CodeMark":
-            replace(n.from, n.to);
+          case "CodeMark": {
+            const span = n.node.parent;
+            const inline =
+              n.name === "EmphasisMark" || span?.name === "InlineCode";
+            marker(n.from, n.to, {
+              reveal: inline && span ? at(span.from, span.to) : undefined,
+            });
             break;
+          }
           case "InlineCode":
             mark(n.from, n.to, "inline-code");
             break;
@@ -169,7 +192,7 @@ function decorate(view: EditorView) {
             break;
           }
           case "HorizontalRule":
-            replace(n.from, n.to, new Glyph("", "rule"));
+            marker(n.from, n.to, { widget: new Glyph("", "rule") });
             break;
           case "Link":
           case "Image": {
@@ -184,21 +207,21 @@ function decorate(view: EditorView) {
             const href = doc
               .sliceString(url.from, url.to)
               .replace(/^<|>$/g, "");
-            if (n.name === "Image") {
-              replace(
-                n.from,
-                n.to,
-                new Picture(
+            const reveal = at(n.from, n.to);
+            if (n.name === "Image" && !reveal) {
+              marker(n.from, n.to, {
+                widget: new Picture(
                   href,
                   doc.sliceString(marks[0].to, marks[1].from),
                   view.state.facet(fileLocation),
                 ),
-              );
+              });
               return false;
             }
-            replace(n.from, marks[0].to);
-            mark(marks[0].to, marks[1].from, "link", { title: href });
-            replace(marks[1].from, n.to);
+            marker(n.from, marks[0].to, { reveal });
+            if (n.name === "Link")
+              mark(marks[0].to, marks[1].from, "link", { title: href });
+            marker(marks[1].from, n.to, { reveal });
             break;
           }
           case "TableHeader":
@@ -212,9 +235,10 @@ function decorate(view: EditorView) {
             break;
           case "TableDelimiter":
             if (n.node.parent?.name === "Table") {
-              line(n.from, "table-divider");
-              replace(n.from, n.to, new Glyph("", "rule"));
-            } else replace(n.from, n.to, new Glyph("│", "table-edge"));
+              if (!at(n.from, n.to)) line(n.from, "table-divider");
+              marker(n.from, n.to, { widget: new Glyph("", "rule") });
+            } else
+              marker(n.from, n.to, { widget: new Glyph("│", "table-edge") });
             break;
         }
       },
@@ -232,6 +256,7 @@ export const rich = ViewPlugin.fromClass(
       else if (
         u.docChanged ||
         u.viewportChanged ||
+        u.focusChanged ||
         syntaxTree(u.startState) !== syntaxTree(u.state) ||
         u.transactions.length
       )
@@ -243,11 +268,9 @@ export const rich = ViewPlugin.fromClass(
     provide: (p) =>
       EditorView.atomicRanges.of(
         (v) =>
-          v
-            .plugin(p)
-            ?.decorations.update({
-              filter: (_a, _b, d) => d.spec.atomic === true,
-            }) ?? Decoration.none,
+          v.plugin(p)?.decorations.update({
+            filter: (_a, _b, d) => d.spec.atomic === true,
+          }) ?? Decoration.none,
       ),
   },
 );

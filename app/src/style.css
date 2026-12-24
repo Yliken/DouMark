@@ -323,6 +323,11 @@ input {
 #plugin-status:not(:empty) {
   margin-top: 6px;
 }
+.md-marker {
+  color: color-mix(in srgb, var(--ink) 68%, var(--paper));
+  font-weight: 400;
+  font-style: normal;
+}
 .strong {
   font-weight: 700;
 }

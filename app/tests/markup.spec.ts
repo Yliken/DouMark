@@ -6,7 +6,7 @@ test("rich blocks remain backed by source and tasks are editable", async ({
   const body = page.locator(".cm-content");
   await expect(body).toBeFocused();
   const raw =
-    "> 引用 **重** _斜_\n\n- [ ] 任务\n\n[文档](notes.md) ![未载入](img.png)\n\n|甲|乙|\n|---|---|\n|壹|贰|\n\n```ts\nlet x=1\n```\n\n---";
+    "> 引用 **重** _斜_\n\n- [ ] 任务\n\n[文档](notes.md) ![未载入](img.png)\n\n|甲|乙|\n|---|---|\n|壹|贰|\n\n```ts\nlet x=1\n```\n\n---\n";
   await page.keyboard.insertText(raw);
   await expect(body.locator(".strong")).toContainText("重");
   await expect(body.locator(".quote")).toBeVisible();
