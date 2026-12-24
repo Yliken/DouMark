@@ -29,7 +29,7 @@ function dataOf(f: File): Promise<string> {
     r.readAsDataURL(f);
   });
 }
-async function insert(
+export async function insertImages(
   view: EditorView,
   sheet: Sheet,
   files: File[],
@@ -112,7 +112,7 @@ export function imageInput(sheet: Sheet) {
         const files = images(event.clipboardData);
         if (!files.length) return false;
         event.preventDefault();
-        void insert(view, sheet, files);
+        void insertImages(view, sheet, files);
         return true;
       },
       dragover(event) {
@@ -133,7 +133,7 @@ export function imageInput(sheet: Sheet) {
           view.posAtCoords({ x: event.clientX, y: event.clientY }) ??
           view.state.selection.main.head;
         view.focus();
-        void insert(view, sheet, files, pos);
+        void insertImages(view, sheet, files, pos);
         return true;
       },
     }),
@@ -146,7 +146,7 @@ export function pickImages(view: EditorView, sheet: Sheet) {
   input.multiple = true;
   input.onchange = () => {
     if (input.files?.length && sheet.doc.views.has(view))
-      void insert(view, sheet, Array.from(input.files));
+      void insertImages(view, sheet, Array.from(input.files));
   };
   input.click();
 }

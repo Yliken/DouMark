@@ -1,3 +1,4 @@
+import { bindMenu } from "./context-menu";
 ﻿import { Workspace, type Side } from "./workspace";
 import { button, el } from "./dom";
 import { call, message } from "./files";
@@ -18,22 +19,12 @@ function icon(path: string) {
   return svg;
 }
 const paths = {
-  folder:
-    "M2 6V4.5A1.5 1.5 0 0 1 3.5 3H8l2 2h6.5A1.5 1.5 0 0 1 18 6.5v8A1.5 1.5 0 0 1 16.5 16h-13A1.5 1.5 0 0 1 2 14.5V6Z",
   markdown: "M2 4h16v12H2z M4.5 12.5v-5l2.6 3 2.6-3v5 M14 7.5v5m-2-2 2 2 2-2",
   text: "M4 2h8l4 4v12H4z M12 2v4h4 M7 10h6m-6 3h5",
 };
 function treeIcon(kind: keyof typeof paths) {
   const svg = icon(paths[kind]);
   svg.classList.add("tree-icon", `tree-${kind}`);
-  if (kind === "folder") {
-    const open = document.createElementNS(svgNS, "path");
-    open.setAttribute(
-      "d",
-      "M2 14V4.5A1.5 1.5 0 0 1 3.5 3H8l2 2h6v3 M2 15l2.5-7H19l-2.5 7.5a1 1 0 0 1-1 .5H3a1 1 0 0 1-1-1Z",
-    );
-    svg.append(open);
-  }
   return svg;
 }
 function treeLabel(name: string) {
@@ -51,6 +42,8 @@ export class Library {
   private searchTimer = 0;
   private activePath: string | null = null;
   private expanded = new Set<string>();
+  private selectedFolder = "";
+  private draft?: HTMLFormElement;
   constructor(private ws: Workspace) {
     ws.onRoot = (root) => this.folder(root);
     ws.onRender = () => {
@@ -60,7 +53,7 @@ export class Library {
       for (const row of el("tree").querySelectorAll<HTMLElement>(".entry"))
         this.highlight(row, row.dataset.path === path);
     };
-    el("root-toggle").prepend(treeIcon("folder"));
+    bindMenu(el("sidebar"), () => ws.root ? this.creationActions(ws.root) : [], el("root-toggle"));
     el("empty-root").onclick = () => this.pickFolder();
     for (const [name, path, run] of [
       [
@@ -96,14 +89,13 @@ export class Library {
       el("tree-tools").append(b);
     }
     el("root-toggle").onclick = () => {
+      this.selectFolder(ws.root ?? "");
       el("tree").hidden = !el("tree").hidden;
       el("root-toggle").setAttribute(
         "aria-expanded",
         String(!el("tree").hidden),
       );
     };
-    el("cancel-entry").onclick = () =>
-      el<HTMLDialogElement>("new-entry").close();
     el("toggle").onclick = () => this.toggleSidebar();
     el("query").oninput = () => {
       ++this.lookup;
@@ -130,32 +122,74 @@ export class Library {
     if (current) row.firstElementChild!.setAttribute("aria-current", "page");
     else row.firstElementChild!.removeAttribute("aria-current");
   }
-  private create(dir: boolean) {
-    const root = this.ws.root;
-    if (!root) return;
-    const dialog = el<HTMLDialogElement>("new-entry"),
-      input = el<HTMLInputElement>("entry-name");
-    el("new-entry-title").textContent =
-      (dir ? "新建文件夹" : "新建文档") + " · " + el("folder-name").textContent;
-    input.value = "";
-    el("new-entry-form").onsubmit = (e) => {
-      e.preventDefault();
-      const name = input.value.trim();
-      if (!name) return;
-      dialog.close();
-      attempt(async () => {
-        const path = await call<string>("create_entry", { root, name, dir });
-        if (this.ws.root !== root) return;
-        this.folder(root);
-        if (!dir) await this.ws.open(path);
-      });
-    };
-    dialog.showModal();
+  private selectFolder(path: string) {
+    this.selectedFolder = path;
+    for (const group of el("tree").querySelectorAll("details"))
+      group.toggleAttribute("data-target", group.dataset.path === path);
+  }
+  private creationActions(path: string) {
+    this.selectFolder(path);
+    return [
+      { label: "新建文档", run: () => this.create(false, path) },
+      { label: "新建文件夹", run: () => this.create(true, path) },
+    ];
+  }
+  private create(dir: boolean, path = this.selectedFolder || this.ws.root): void {
+    if (!path || !this.ws.root) return;
+    this.draft?.remove();
+    const tree = el("tree");
+    const group = [...tree.querySelectorAll("details")].find(d => d.dataset.path === path);
+    if (!group && path !== this.ws.root) return this.create(dir, this.ws.root);
+    for (let g = group; g; g = g.parentElement?.closest("details") ?? undefined) g.open = true;
+    tree.hidden = false;
+    el("root-toggle").setAttribute("aria-expanded", "true");
+    const host = group?.lastElementChild as HTMLElement || tree;
+    const origin = group?.querySelector("summary") ?? el("root-toggle");
+    const form = document.createElement("form"), input = document.createElement("input"), error = document.createElement("small");
+    this.draft = form;
+    form.className = "entry-draft";
+    input.setAttribute("aria-label", dir ? "新文件夹名称" : "新文档名称");
+    input.placeholder = dir ? "文件夹名称" : "文档名称.md";
+    input.autocomplete = "off";
+    error.setAttribute("role", "alert");
+    form.append(input, error);
+    host.prepend(form);
     input.focus();
+    let pending = false;
+    input.onblur = () => { if (!pending) form.remove(); };
+    input.onkeydown = e => {
+      if (e.isComposing || e.keyCode === 229) { if (e.key === "Enter") e.preventDefault(); return; }
+      if (e.key === "Escape") { e.preventDefault(); form.remove(); origin.focus(); }
+    };
+    input.oninput = () => { error.textContent = ""; input.removeAttribute("aria-invalid"); };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (pending) return;
+      pending = true;
+      try {
+        if (!input.value.trim()) throw Error("请输入名称");
+        const result = await call<string>("create_entry", { root: path, name: input.value.trim(), dir });
+        if (!form.isConnected) return;
+        form.remove();
+        await this.branch(path, host, this.generation);
+        if (!host.isConnected) return;
+        if (!dir) await this.ws.open(result);
+        else {
+          this.selectFolder(result);
+          ([...host.querySelectorAll("details")].find(d => d.dataset.path === result)?.querySelector("summary") ?? origin).focus();
+        }
+      } catch (err) {
+        if (!form.isConnected) { message(String(err)); return; }
+        error.textContent = String(err);
+        input.setAttribute("aria-invalid", "true"); input.focus();
+      } finally { pending = false; }
+    };
   }
   folder(root: string) {
     ++this.generation;
     if (this.ws.root !== root) this.expanded.clear();
+    this.draft?.remove();
+    this.selectedFolder = root;
     el("root-head").hidden = false;
     el("tree").hidden = false;
     el("root-toggle").setAttribute("aria-expanded", "true");
@@ -165,48 +199,36 @@ export class Library {
     this.ws.recovery.schedule();
     void this.branch(root, el("tree"), this.generation);
   }
-  private row(name: string, path: string, open: (side: Side) => void) {
+  private row(name: string, path: string, parent: string, open: (side: Side) => void) {
     const row = document.createElement("div");
     row.className = "entry";
-    const menu = document.createElement("div");
-    menu.className = "entry-menu";
-    menu.hidden = true;
-    const choose = (s: Side) => {
-      menu.hidden = true;
-      open(s);
-    };
-    const options = button(
-      "⋯",
-      () => {
-        menu.hidden = !menu.hidden;
-      },
-      "文档项菜单",
-    );
-    options.setAttribute("aria-label", `${name} 的菜单`);
-    menu.append(
-      button("在右侧打开", () => choose("right")),
-      button("在下方打开", () => choose("below")),
-    );
-    const item = button("", () => choose("current"), path);
+    const item = button("", () => { this.selectFolder(parent); open("current"); }, path);
+    bindMenu(item, () => [
+      { label: "打开", run: () => open("current") },
+      { label: "在右侧打开", run: () => open("right") },
+      { label: "在下方打开", run: () => open("below") }, null,
+      ...this.creationActions(parent),
+    ]);
     item.append(
       treeIcon(/\.(md|markdown|mdown)$/i.test(name) ? "markdown" : "text"),
       treeLabel(name),
     );
-    row.append(item, options, menu);
+    row.append(item);
     row.dataset.path = path;
     this.highlight(row, path === this.ws.active.sheet.path);
-    row.oncontextmenu = (e) => {
-      e.preventDefault();
-      menu.hidden = false;
-    };
     return row;
   }
   private async branch(path: string, host: HTMLElement, version: number) {
-    host.textContent = "正在读取…";
+    // Keep the inline naming field independent of asynchronous folder listings.
+    const list = document.createElement("div");
+    list.className = "branch-list";
+    for (const child of [...host.children]) if (child !== this.draft) child.remove();
+    host.append(list);
+    list.textContent = "正在读取…";
     try {
       const rows = await call<Entry[]>("list_folder", { path });
-      if (version !== this.generation || !host.isConnected) return;
-      host.replaceChildren();
+      if (version !== this.generation || !list.isConnected) return;
+      list.replaceChildren();
       let n = 0;
       const batch = () => {
         for (const item of rows.slice(n, n + 80)) {
@@ -215,20 +237,24 @@ export class Library {
               label = document.createElement("summary"),
               children = document.createElement("div");
             label.title = item.path;
-            label.append(treeIcon("folder"), treeLabel(item.name));
+            group.dataset.path = item.path;
+            group.toggleAttribute("data-target", this.selectedFolder === item.path);
+            label.append(treeLabel(item.name));
+            label.onclick = () => this.selectFolder(item.path);
+            bindMenu(label, () => this.creationActions(item.path));
             group.append(label, children);
             group.open = this.expanded.has(item.path);
             group.ontoggle = () => {
               if (!group.isConnected || version !== this.generation) return;
               if (group.open) this.expanded.add(item.path);
               else this.expanded.delete(item.path);
-              if (group.open && !children.childNodes.length)
+              if (group.open && !children.querySelector(":scope > .branch-list"))
                 void this.branch(item.path, children, version);
             };
-            host.append(group);
+            list.append(group);
           } else
-            host.append(
-              this.row(item.name, item.path, (side) =>
+            list.append(
+              this.row(item.name, item.path, path, (side) =>
                 attempt(() => this.ws.open(item.path, side)),
               ),
             );
@@ -242,13 +268,13 @@ export class Library {
               batch();
             },
           );
-          host.append(more);
+          list.append(more);
         }
       };
       batch();
-      if (!rows.length) host.textContent = "没有 Markdown 文档";
+      if (!rows.length) list.textContent = "空文件夹";
     } catch (e) {
-      host.textContent = String(e);
+      list.textContent = String(e);
     }
   }
   private search() {

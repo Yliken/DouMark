@@ -1,3 +1,4 @@
+import { editorMenu } from "./editor-menu";
 import { Paper } from "./editor";
 import { Sheet, Recovery, loadSheet, message, type Snapshot } from "./files";
 import { imageInput } from "./images";
@@ -56,6 +57,7 @@ export class Workspace {
       tab = { sheet: s, paper, node, title, mode, count };
     node.querySelector<HTMLButtonElement>(".paper-close")!.onclick = () =>
       this.close(tab);
+    editorMenu(paper.view, s);
     mode.onmousedown = (event) => event.preventDefault();
     mode.onclick = () => this.toggleMode(tab);
     parent.addEventListener("focusin", () => this.focus(tab, false));

@@ -231,10 +231,6 @@ summary {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.entry-menu {
-  grid-column: span 2;
-  border-left: 2px solid var(--accent);
-}
 dialog {
   background: var(--paper);
   color: var(--ink);

@@ -21,8 +21,8 @@ test("reference paper keeps left selection and scroll and scopes status to activ
     .evaluate((e) => e.scrollTop);
   await page.getByRole("button", { name: "文档栏", exact: true }).click();
   await page.getByRole("button", { name: "打开文件夹…", exact: true }).click();
-  await page.getByRole("button", { name: "参考.md 的菜单" }).click();
-  await page.getByRole("button", { name: "在右侧打开", exact: true }).click();
+  await page.getByRole("button", { name: "参考.md", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "在右侧打开", exact: true }).click();
   await expect(paper).toHaveCount(2);
   await expect(page.locator("#status")).toContainText("参考.md");
   await page.locator(".paper.active .paper-mode").click();
@@ -57,4 +57,20 @@ test("two views of one document synchronize changes and share undo", async ({
   await docs.first().click();
   await page.keyboard.press("Control+z");
   await expect(docs.nth(1)).toHaveText("## 左稿");
+});
+
+test("editor context commands use the clicked paper and keep its selected text", async ({page}) => {
+  await mockFolder(page, {"甲.md":"一二三四", "乙.md":"乙正文"});
+  await page.goto("/"); await page.locator("#toggle").click();
+  await page.getByRole("button",{name:"打开文件夹…"}).click();
+  await page.getByRole("button",{name:"乙.md"}).click({button:"right"});
+  await page.getByRole("menuitem",{name:"在右侧打开"}).click();
+  const left = page.locator(".cm-content").first();
+  await left.press("Control+Home"); await left.press("Shift+End");
+  await left.locator(".cm-line").first().click({button:"right",position:{x:12,y:10}});
+  await page.getByRole("menuitem",{name:"加粗"}).click();
+  await expect(left).toContainText("**一二三四**");
+  await left.press("Shift+F10"); await page.keyboard.press("Escape");
+  await expect(left).toBeFocused();
+  await expect(page.locator(".cm-content").last()).toHaveText("乙正文");
 });
