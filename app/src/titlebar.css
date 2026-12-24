@@ -1,0 +1,144 @@
+:root {
+  --bar-height: 46px;
+}
+.desktop-frame {
+  --caption-button-width: 44px;
+  --caption-width: calc(3 * var(--caption-button-width));
+}
+.titlebar {
+  display: flex;
+  align-items: center;
+  flex: 0 0 var(--bar-height);
+  min-width: 0;
+  padding: 0 8px 0 16px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  user-select: none;
+}
+.desktop-frame .titlebar {
+  padding-right: 0;
+}
+.brand,
+.bar-action,
+.window-controls {
+  display: inline-flex;
+  align-items: center;
+}
+.brand {
+  flex: none;
+  gap: 8px;
+  color: var(--accent);
+}
+.brand::after {
+  content: "";
+  width: 1px;
+  height: 16px;
+  margin: 0 5px;
+  background: var(--border);
+}
+.brand-mark {
+  width: 23px;
+  height: 23px;
+}
+.brand strong {
+  color: var(--heading);
+  font:
+    600 19px/1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.titlebar-space {
+  flex: 1 0 20px;
+  align-self: stretch;
+}
+.bar-action {
+  min-width: 0;
+  height: 30px;
+  gap: 7px;
+  padding: 0 8px;
+  font: 13px/1 var(--font);
+}
+.bar-action svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.bar-action svg:not([fill]),
+.window-controls svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.folder-action {
+  max-width: min(28vw, 280px);
+}
+#folder-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.more-action {
+  justify-content: center;
+  width: 32px;
+}
+.window-controls {
+  flex: none;
+  align-self: stretch;
+  margin-left: 4px;
+  position: relative;
+}
+.window-controls::before {
+  content: "";
+  position: absolute;
+  height: 16px;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: var(--caption-button-width);
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  cursor: default;
+}
+.window-controls svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.15;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+#window-close:hover {
+  background: #b53036;
+  color: white;
+}
+.titlebar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+#window-max .restore,
+#window-max[data-maximized="true"] .maximize {
+  display: none;
+}
+#window-max[data-maximized="true"] .restore {
+  display: inline;
+}
+@media (max-width: 640px) {
+  .desktop-frame {
+    --caption-button-width: 36px;
+  }
+  .titlebar {
+    padding-left: 10px;
+    gap: 2px;
+  }
+  #find span {
+    display: none;
+  }
+}

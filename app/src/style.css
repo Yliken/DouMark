@@ -22,24 +22,12 @@ body {
   display: flex;
   flex-direction: column;
 }
-header,
 footer {
   flex: none;
   display: flex;
   align-items: center;
   padding: 0 var(--gap);
   gap: var(--gap);
-  border-bottom: 1px solid var(--border);
-  min-height: 48px;
-}
-header strong {
-  font:
-    600 21px Georgia,
-    serif;
-  color: var(--heading);
-}
-footer {
-  border: 0;
   border-top: 1px solid var(--border);
   justify-content: space-between;
   min-height: 36px;
@@ -134,9 +122,6 @@ main {
 [hidden] {
   display: none !important;
 }
-.spacer {
-  flex: 1;
-}
 #papers {
   min-width: 0;
   min-height: 0;
@@ -216,7 +201,8 @@ dialog {
 }
 #menu {
   position: absolute;
-  inset: 44px var(--gap) auto auto;
+  inset: calc(var(--bar-height) - 2px) calc(var(--caption-width, 0px) + 8px)
+    auto auto;
   margin: 0;
   min-width: 180px;
 }

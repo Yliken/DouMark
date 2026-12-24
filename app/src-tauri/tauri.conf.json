@@ -14,6 +14,7 @@
       {
         "label": "main",
         "title": "DouMark",
+        "decorations": false,
         "width": 1080,
         "height": 720,
         "minWidth": 480,
@@ -26,7 +27,14 @@
         {
           "identifier": "workspace",
           "windows": ["main"],
-          "permissions": ["core:default", "core:window:allow-destroy"]
+          "permissions": [
+            "core:default",
+            "core:window:allow-start-dragging",
+            "core:window:allow-minimize",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-close",
+            "core:window:allow-destroy"
+          ]
         }
       ]
     }

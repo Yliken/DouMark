@@ -1,4 +1,4 @@
-﻿import { Paper } from "./editor";
+import { Paper } from "./editor";
 import { Sheet, Recovery, loadSheet, message, type Snapshot } from "./files";
 import { button, el } from "./dom";
 export type Side = "current" | "right" | "below";
@@ -133,8 +133,8 @@ export class Workspace {
       ? "Markdown 原文 ⇄ 排版编辑"
       : "排版编辑 ⇄ Markdown 原文";
     el("mode").setAttribute("aria-pressed", String(p.source));
-    el("folder").textContent =
-      (this.root?.split(/[\\/]/).pop() || "打开文件夹") + " ▾";
+    el("folder-name").textContent =
+      this.root?.split(/[\\/]/).pop() || "打开文件夹";
     this.onRender();
   }
   async open(path: string, side: Side = "current") {

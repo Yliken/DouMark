@@ -88,15 +88,17 @@ async function memory() {
     }),
   );
 }
-async function close() {
+async function close(page) {
   if (proc?.exitCode === null) {
     const closing = proc;
     const exited = new Promise((r) => closing.once("exit", r));
-    execFileSync("powershell", [
-      "-NoProfile",
-      "-Command",
-      `(Get-Process -Id ${proc.pid}).CloseMainWindow()`,
-    ]);
+    if (page) await page.getByRole("button", { name: "关闭窗口" }).click();
+    else
+      execFileSync("powershell", [
+        "-NoProfile",
+        "-Command",
+        `(Get-Process -Id ${proc.pid}).CloseMainWindow()`,
+      ]);
     await Promise.race([
       exited,
       sleep(10000).then(() => {
@@ -117,6 +119,25 @@ try {
   });
   await cdp.send("Input.insertText", { text: "你好，稿纸。" });
   await expect(p.locator(".cm-content")).toHaveText("你好，稿纸。");
+  // Exercise the installed native frame, not just a simulated DOM toolbar.
+  const windowState = (name) =>
+    p.evaluate(
+      (cmd) => window.__TAURI_INTERNALS__.invoke("plugin:window|" + cmd),
+      name,
+    );
+  expect(await windowState("is_decorated")).toBe(false);
+  const max = p.getByRole("button", { name: "最大化", exact: true });
+  await max.click();
+  await expect(
+    p.getByRole("button", { name: "还原", exact: true }),
+  ).toBeVisible();
+  expect(await windowState("is_maximized")).toBe(true);
+  // Dispatch the second press of a titlebar double click to the real drag-region handler.
+  await p
+    .locator(".titlebar-space")
+    .dispatchEvent("mousedown", { button: 0, detail: 2 });
+  await expect(max).toBeVisible();
+  expect(await windowState("is_maximized")).toBe(false);
   const single = await memory();
   await p.getByRole("button", { name: "更多" }).click();
   await p.locator("#right").click();
@@ -183,7 +204,7 @@ try {
   await expect(p.locator("#tree .entry").first()).toBeVisible();
   if (!(await p.evaluate(() => window.typedDuringScan)))
     throw Error("No input observed during folder scan");
-  await close();
+  await close(p);
   const restored = await launch();
   await expect(restored.p.locator(".cm-content").first()).toContainText(
     "目录扫描时也能写",

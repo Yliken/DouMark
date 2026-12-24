@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
@@ -6,13 +6,87 @@
     <title>DouMark</title>
   </head>
   <body>
-    <header>
-      <strong>DouMark</strong
-      ><button id="folder" title="打开本地文件夹">打开文件夹 ▾</button>
-      <div class="spacer"></div>
-      <button id="find">查找文档</button
-      ><button popovertarget="menu">更多 ▾</button>
-      <nav popover id="menu">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region="deep">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="currentColor" />
+          <path d="M6.5 4.5h11v15h-11z" fill="var(--paper)" />
+          <path d="M9 4.5h3v5l-1.5-1-1.5 1z" fill="currentColor" />
+          <path
+            d="M9 13h6m-6 2.5h4"
+            stroke="currentColor"
+            stroke-linecap="round"
+          />
+        </svg>
+        <strong>DouMark</strong>
+      </div>
+      <button
+        id="folder"
+        class="bar-action folder-action"
+        title="打开本地文件夹"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M2.5 6V4.5h5l1.7 2H17a.7.7 0 0 1 .7.7v7.9a.9.9 0 0 1-.9.9H3.4a.9.9 0 0 1-.9-.9Z"
+          />
+        </svg>
+        <span id="folder-name">打开文件夹</span>
+      </button>
+      <div class="titlebar-space" data-tauri-drag-region></div>
+      <button
+        id="find"
+        class="bar-action"
+        title="查找文档"
+        aria-label="查找文档"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5" />
+          <path d="m12.3 12.3 4.2 4.2" />
+        </svg>
+        <span>查找文档</span>
+      </button>
+      <button
+        class="bar-action more-action"
+        popovertarget="menu"
+        title="更多"
+        aria-label="更多"
+      >
+        <svg
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          stroke="none"
+          aria-hidden="true"
+        >
+          <circle cx="4" cy="10" r="1.4" />
+          <circle cx="10" cy="10" r="1.4" />
+          <circle cx="16" cy="10" r="1.4" />
+        </svg>
+      </button>
+      <div
+        id="window-controls"
+        class="window-controls"
+        role="group"
+        aria-label="窗口控制"
+        hidden
+      >
+        <button id="window-min" aria-label="最小化" title="最小化">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8.5h10" />
+          </svg>
+        </button>
+        <button id="window-max" aria-label="最大化" title="最大化">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path class="maximize" d="M3.5 3.5h9v9h-9z" />
+            <path class="restore" d="M5.5 5.5v-2h7v7h-2m-7-5h7v7h-7z" />
+          </svg>
+        </button>
+        <button id="window-close" aria-label="关闭窗口" title="关闭窗口">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3.5 3.5 9 9m0-9-9 9" />
+          </svg>
+        </button>
+      </div>
+      <nav popover id="menu" data-tauri-drag-region="false">
         <button id="new">新建稿纸</button
         ><button id="open">打开文档　Ctrl+O</button
         ><button id="save">保存　Ctrl+S</button

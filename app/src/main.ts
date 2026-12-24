@@ -1,11 +1,14 @@
-﻿import "./style.css";
+import "./style.css";
+import "./titlebar.css";
 import { Workspace } from "./workspace";
 import { Library, attempt } from "./library";
 import { Sheet, call } from "./files";
 import { el } from "./dom";
+import { initTitlebar } from "./titlebar";
 const ws = new Workspace();
 performance.mark("doumark:editable");
 new Library(ws);
+attempt(initTitlebar);
 const open = async () => {
   const path = await call<string | null>("pick_file");
   if (path) await ws.open(path);
