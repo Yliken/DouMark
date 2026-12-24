@@ -134,7 +134,7 @@ export class Workspace {
       : "排版编辑 ⇄ Markdown 原文";
     el("mode").setAttribute("aria-pressed", String(p.source));
     el("folder-name").textContent =
-      this.root?.split(/[\\/]/).pop() || "打开文件夹";
+      this.root?.split(/[\\/]/).pop() || "文档";
     this.onRender();
   }
   async open(path: string, side: Side = "current") {
@@ -146,6 +146,10 @@ export class Workspace {
       ),
       s = known ?? (await loadSheet(path));
     if (id === this.intents) this.show(s, side);
+  }
+  setSidebar(visible: boolean) {
+    el("sidebar").hidden = !visible;
+    el("toggle").setAttribute("aria-expanded", String(visible));
   }
   toggleMode() {
     const p = this.active.paper;
@@ -189,8 +193,8 @@ export class Workspace {
         } else this.show(docs[0]);
       }
       if (session) {
-        el("sidebar").hidden = !session.sidebar;
         if (session.root) this.onRoot(session.root);
+        this.setSidebar(session.sidebar);
       }
       this.onSheets();
     }

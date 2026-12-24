@@ -38,21 +38,12 @@ export function applyTheme(raw: unknown) {
   return theme;
 }
 export function initThemes() {
-  const selector = el<HTMLSelectElement>("theme"),
-    file = el<HTMLInputElement>("theme-file");
+  const file = el<HTMLInputElement>("theme-file");
   const custom = () =>
     JSON.parse(localStorage.getItem("doumark.customTheme") || "{}");
   const apply = (key: string) => {
     applyTheme(key === "custom" ? custom() : key === "dark" ? dark : light);
-    selector.value = key;
     localStorage.setItem("doumark.theme", key);
-  };
-  selector.onchange = () => {
-    try {
-      apply(selector.value);
-    } catch (e) {
-      message(String(e));
-    }
   };
   file.onchange = async () => {
     try {
@@ -73,4 +64,16 @@ export function initThemes() {
   } catch {
     apply("light");
   }
+  return {
+    current: () => localStorage.getItem("doumark.theme"),
+    hasCustom: () => localStorage.getItem("doumark.customTheme") !== null,
+    select: (key: "light" | "dark" | "custom") => {
+      try {
+        apply(key);
+      } catch (e) {
+        message(String(e));
+      }
+    },
+    importFile: () => file.click(),
+  };
 }

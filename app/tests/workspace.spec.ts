@@ -53,8 +53,8 @@ test("two views of one document synchronize changes and share undo", async ({
   await page.goto("/");
   await expect(page.locator(".cm-content")).toBeFocused();
   await page.keyboard.insertText("## 左稿");
-  await page.getByRole("button", { name: "更多" }).click();
-  await page.locator("#below").click();
+  await page.getByRole("menuitem", { name: /^视图/ }).click();
+  await page.getByRole("menuitem", { name: "在下方对照当前稿" }).click();
   await page.locator("#mode").click();
   const docs = page.locator(".cm-content");
   await expect(docs.nth(1)).toHaveText("## 左稿");

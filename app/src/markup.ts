@@ -251,7 +251,7 @@ export const rich = ViewPlugin.fromClass(
       ),
   },
 );
-function format(v: EditorView, mode: string) {
+export function format(v: EditorView, mode: string) {
   const { from, to } = v.state.selection.main;
   if (from === to || v.composing) return false;
   const wrap = (start: string, end: string) => {

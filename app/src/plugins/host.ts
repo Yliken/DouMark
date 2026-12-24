@@ -226,11 +226,6 @@ export function initPlugins(ws: Workspace) {
     persist();
     draw();
   };
-  el("plugin-manager").onclick = () => {
-    el("menu").hidePopover();
-    draw();
-    dlg.showModal();
-  };
   el("plugin-sample").onclick = () => {
     if (!items.some((i) => i.script === example)) install("写作计数", example);
   };
@@ -249,4 +244,8 @@ export function initPlugins(ws: Workspace) {
   };
   for (const i of items) if (i.enabled) start(i);
   draw();
+  return () => {
+    draw();
+    dlg.showModal();
+  };
 }

@@ -7,61 +7,21 @@
   </head>
   <body>
     <header class="titlebar" data-tauri-drag-region>
-      <div class="brand" data-tauri-drag-region="deep">
-        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="currentColor" />
-          <path d="M6.5 4.5h11v15h-11z" fill="var(--paper)" />
-          <path d="M9 4.5h3v5l-1.5-1-1.5 1z" fill="currentColor" />
-          <path
-            d="M9 13h6m-6 2.5h4"
-            stroke="currentColor"
-            stroke-linecap="round"
-          />
-        </svg>
-        <strong>DouMark</strong>
-      </div>
       <button
-        id="folder"
-        class="bar-action folder-action"
-        title="打开本地文件夹"
+        id="toggle"
+        type="button"
+        aria-label="文档栏"
+        title="显示或隐藏文档栏"
+        aria-controls="sidebar"
+        aria-expanded="false"
       >
         <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path
-            d="M2.5 6V4.5h5l1.7 2H17a.7.7 0 0 1 .7.7v7.9a.9.9 0 0 1-.9.9H3.4a.9.9 0 0 1-.9-.9Z"
-          />
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+          <path d="M8 4v12" />
         </svg>
-        <span id="folder-name">打开文件夹</span>
       </button>
+      <nav id="menubar" role="menubar" aria-label="主菜单"></nav>
       <div class="titlebar-space" data-tauri-drag-region></div>
-      <button
-        id="find"
-        class="bar-action"
-        title="查找文档"
-        aria-label="查找文档"
-      >
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="8.5" cy="8.5" r="5" />
-          <path d="m12.3 12.3 4.2 4.2" />
-        </svg>
-        <span>查找文档</span>
-      </button>
-      <button
-        class="bar-action more-action"
-        popovertarget="menu"
-        title="更多"
-        aria-label="更多"
-      >
-        <svg
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          stroke="none"
-          aria-hidden="true"
-        >
-          <circle cx="4" cy="10" r="1.4" />
-          <circle cx="10" cy="10" r="1.4" />
-          <circle cx="16" cy="10" r="1.4" />
-        </svg>
-      </button>
       <div
         id="window-controls"
         class="window-controls"
@@ -86,35 +46,12 @@
           </svg>
         </button>
       </div>
-      <nav popover id="menu" data-tauri-drag-region="false">
-        <button id="new">新建稿纸</button
-        ><button id="open">打开文档　Ctrl+O</button
-        ><button id="save">保存　Ctrl+S</button
-        ><button id="copy">另存副本</button>
-        <hr />
-        <button id="right">在右侧对照当前稿</button
-        ><button id="below">在下方对照当前稿</button>
-        <hr />
-        <label class="theme-setting"
-          >主题
-          <select id="theme">
-            <option value="light">暖白稿纸</option>
-            <option value="dark">夜间稿纸</option>
-            <option value="custom">自定义</option>
-          </select></label
-        ><label class="file-setting"
-          >导入主题 JSON<input
-            id="theme-file"
-            type="file"
-            accept="application/json,.json"
-        /></label>
-        <button id="plugin-manager">插件管理</button>
-      </nav>
     </header>
+    <input id="theme-file" type="file" accept="application/json,.json" hidden />
     <div id="notice" role="alert" hidden></div>
     <main>
       <aside id="sidebar" hidden>
-        <h3>文档</h3>
+        <h3 id="folder-name">文档</h3>
         <div id="tree"></div>
         <h3>已打开</h3>
         <div id="recent"></div>
@@ -125,8 +62,7 @@
     </main>
     <div id="plugin-bottom"></div>
     <footer>
-      <button id="toggle" aria-controls="sidebar">文档栏</button
-      ><span id="status" aria-live="polite"></span
+      <span id="status" aria-live="polite"></span
       ><span id="plugin-status"></span
       ><button id="mode">排版编辑 ⇄ Markdown 原文</button>
     </footer>
@@ -141,6 +77,20 @@
         ><button>关闭</button>
       </form>
       <div id="results"></div>
+    </dialog>
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <form method="dialog">
+        <h3 id="shortcuts-title">快捷键与菜单</h3>
+        <button>关闭</button>
+      </form>
+      <p>
+        <kbd>Alt</kbd> +
+        字母可直接展开菜单；将鼠标停在菜单名上可查看对应快捷键。
+      </p>
+      <p>用 ← → 切换菜单，↑ ↓ 选择命令，Enter 执行，Esc 返回。</p>
+      <p>
+        选中文字后，可从「格式」加粗、设为斜体或插入链接。<br />分栏时，编辑命令作用于当前稿纸。
+      </p>
     </dialog>
     <dialog id="plugins">
       <form method="dialog">

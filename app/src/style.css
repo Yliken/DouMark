@@ -191,7 +191,6 @@ summary {
   grid-column: span 2;
   border-left: 2px solid var(--accent);
 }
-#menu,
 dialog {
   background: var(--paper);
   color: var(--ink);
@@ -199,14 +198,6 @@ dialog {
   border-radius: 6px;
   padding: 8px;
 }
-#menu {
-  position: absolute;
-  inset: calc(var(--bar-height) - 2px) calc(var(--caption-width, 0px) + 8px)
-    auto auto;
-  margin: 0;
-  min-width: 180px;
-}
-#menu button,
 #results button {
   display: block;
   text-align: left;
@@ -309,7 +300,6 @@ input {
 .cm-line input[type="checkbox"] {
   accent-color: var(--accent);
 }
-.theme-setting,
 .file-setting {
   display: block;
   padding: 0.5em;
@@ -324,13 +314,6 @@ input {
   inset: 0;
   width: 100%;
   cursor: pointer;
-}
-.theme-setting select {
-  font: inherit;
-  color: inherit;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: 3px;
 }
 .file-setting:focus-within {
   outline: 1px solid var(--accent);

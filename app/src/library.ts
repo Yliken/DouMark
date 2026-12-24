@@ -17,25 +17,27 @@ export class Library {
     ws.onRoot = (root) => this.folder(root);
     ws.onSheets = () => this.recent();
     this.recent();
-    el("toggle").onclick = () => {
-      el("sidebar").hidden = !el("sidebar").hidden;
-      ws.recovery.schedule();
-    };
-    el("folder").onclick = () =>
-      attempt(async () => {
-        const root = await call<string | null>("pick_folder");
-        if (root) this.folder(root);
-      });
-    el("find").onclick = () => {
-      el<HTMLDialogElement>("search").showModal();
-      el("query").focus();
-      this.search();
-    };
+    el("toggle").onclick = () => this.toggleSidebar();
     el("query").oninput = () => {
       ++this.lookup;
       clearTimeout(this.searchTimer);
       this.searchTimer = window.setTimeout(() => this.search(), 160);
     };
+  }
+  toggleSidebar() {
+    this.ws.setSidebar(el("sidebar").hidden);
+    this.ws.recovery.schedule();
+  }
+  pickFolder() {
+    attempt(async () => {
+      const root = await call<string | null>("pick_folder");
+      if (root) this.folder(root);
+    });
+  }
+  find() {
+    el<HTMLDialogElement>("search").showModal();
+    el("query").focus();
+    this.search();
   }
   recent() {
     el("recent").replaceChildren(
@@ -49,7 +51,7 @@ export class Library {
   folder(root: string) {
     ++this.generation;
     this.ws.root = root;
-    el("sidebar").hidden = false;
+    this.ws.setSidebar(true);
     this.ws.render();
     this.ws.recovery.schedule();
     void this.branch(root, el("tree"), this.generation);

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 const manager = async (p: Page) => {
-  await p.getByRole("button", { name: "更多" }).click();
-  await p.locator("#plugin-manager").click();
+  await p.getByRole("menuitem", { name: /^视图/ }).click();
+  await p.getByRole("menuitem", { name: "插件管理…" }).click();
 };
 test("isolated plugin views inherit the theme and failing commands cannot interrupt editing", async ({
   page,
@@ -61,8 +61,8 @@ test("plugin document access requires a grant per sheet; edits share undo", asyn
   await page.locator(".cm-content").click();
   await page.keyboard.press("Control+z");
   await expect(page.locator(".cm-content")).toHaveText("");
-  await page.getByRole("button", { name: "更多" }).click();
-  await page.locator("#new").click();
+  await page.getByRole("menuitem", { name: /^文件/ }).click();
+  await page.getByRole("menuitem", { name: "新建稿纸" }).click();
   await manager(page);
   await expect(page.getByLabel("note.js 的文档权限")).toHaveValue("none");
 });

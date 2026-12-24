@@ -3,84 +3,52 @@
 }
 .desktop-frame {
   --caption-button-width: 40px;
-  --caption-width: calc(3 * var(--caption-button-width));
 }
 .titlebar {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   flex: 0 0 var(--bar-height);
   min-width: 0;
-  padding: 0 8px 0 12px;
+  padding-inline-start: 6px;
   gap: 4px;
   border-bottom: 1px solid var(--border);
   background: var(--paper);
   color: var(--ink);
   user-select: none;
 }
-.desktop-frame .titlebar {
-  padding-right: 0;
-}
-.brand,
-.bar-action,
-.window-controls {
-  display: inline-flex;
-  align-items: center;
-}
-.brand {
-  flex: none;
-  gap: 5px;
+#toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 24px;
+  padding: 0;
   color: var(--accent);
+  border-radius: 5px;
 }
-.brand::after {
-  content: "";
-  width: 1px;
-  height: 12px;
-  margin: 0 3px;
-  background: var(--border);
+#toggle:hover,
+#toggle[aria-expanded="true"] {
+  background: var(--nav);
 }
-.brand-mark {
-  width: 14px;
-  height: 14px;
-}
-.brand strong {
-  color: color-mix(in srgb, var(--ink) 76%, var(--paper));
-  font: 400 12px/1 var(--font);
+#toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
 }
 .titlebar-space {
   flex: 1 0 20px;
   align-self: stretch;
 }
-.bar-action {
-  min-width: 0;
-  height: 26px;
-  gap: 5px;
-  padding: 0 6px;
-  font: 12px/1 var(--font);
+.window-controls {
+  display: inline-flex;
+  align-items: center;
 }
-.bar-action svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
-}
-.bar-action svg:not([fill]),
 .window-controls svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.folder-action {
-  max-width: min(28vw, 280px);
-}
-#folder-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.more-action {
-  justify-content: center;
-  width: 28px;
 }
 .window-controls {
   flex: none;
@@ -129,13 +97,10 @@
 }
 @media (max-width: 640px) {
   .desktop-frame {
-    --caption-button-width: 36px;
+    --caption-button-width: 32px;
   }
   .titlebar {
-    padding-left: 10px;
     gap: 2px;
-  }
-  #find span {
-    display: none;
+    padding-inline-start: 4px;
   }
 }

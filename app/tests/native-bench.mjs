@@ -119,6 +119,10 @@ try {
   });
   await cdp.send("Input.insertText", { text: "你好，稿纸。" });
   await expect(p.locator(".cm-content")).toHaveText("你好，稿纸。");
+  await p.keyboard.press("Alt+f");
+  await expect(p.getByRole("menuitem", { name: "新建稿纸" })).toBeFocused();
+  await p.keyboard.press("Escape");
+  await expect(p.locator(".cm-content")).toBeFocused();
   // Exercise the installed native frame, not just a simulated DOM toolbar.
   const windowState = (name) =>
     p.evaluate(
@@ -139,12 +143,12 @@ try {
   await expect(max).toBeVisible();
   expect(await windowState("is_maximized")).toBe(false);
   const single = await memory();
-  await p.getByRole("button", { name: "更多" }).click();
-  await p.locator("#right").click();
+  await p.getByRole("menuitem", { name: /^视图/ }).click();
+  await p.getByRole("menuitem", { name: "在右侧对照当前稿" }).click();
   await expect(p.locator(".paper")).toHaveCount(2);
   const split = await memory();
-  await p.getByRole("button", { name: "更多" }).click();
-  await p.locator("#plugin-manager").click();
+  await p.getByRole("menuitem", { name: /^视图/ }).click();
+  await p.getByRole("menuitem", { name: "插件管理…" }).click();
   await p.locator("#plugin-sample").click();
   await p.getByRole("button", { name: "启用", exact: true }).click();
   await expect(p.locator("#plugin-status")).toContainText("写作计数", {
