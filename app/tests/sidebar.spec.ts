@@ -103,3 +103,45 @@ test("sidebar starts at the root without duplicating open documents", async ({
   await root.click();
   await expect(other).toBeVisible();
 });
+
+test("tree icons distinguish document types and follow folder disclosure without changing control names", async ({
+  page,
+}) => {
+  await mockFolder(page, {
+    "笔记.MARKDOWN": "笔记",
+    "章节/说明.TXT": "说明",
+    "章节/附录.mdown": "附录",
+  });
+  await page.goto("/");
+  await page.locator("#toggle").click();
+  await page.getByRole("button", { name: "打开文件夹…" }).click();
+  const tree = page.locator("#tree"),
+    folder = tree.locator("summary").filter({ hasText: "章节" }),
+    root = page.locator("#root-toggle");
+  await expect(
+    tree
+      .getByRole("button", { name: "笔记.MARKDOWN", exact: true })
+      .locator(".tree-markdown"),
+  ).toBeVisible();
+  await expect(folder.locator(".tree-folder path").first()).toBeVisible();
+  await folder.click();
+  await expect(folder.locator(".tree-folder path").last()).toBeVisible();
+  await expect(folder.locator(".tree-folder path").first()).toBeHidden();
+  const text = tree.getByRole("button", { name: "说明.TXT", exact: true });
+  await expect(text.locator(".tree-text")).toBeVisible();
+  await expect(
+    tree
+      .getByRole("button", { name: "附录.mdown", exact: true })
+      .locator(".tree-markdown"),
+  ).toBeVisible();
+  await text.click();
+  await expect(text).toHaveAttribute("aria-current", "page");
+  await root.click();
+  await expect(root.locator(".tree-folder path").first()).toBeVisible();
+  await expect(root.locator(".tree-folder path").last()).toBeHidden();
+  await root.click();
+  await expect(text).toBeVisible();
+  await expect(page.locator(".tree-icon:not([aria-hidden=true])")).toHaveCount(
+    0,
+  );
+});

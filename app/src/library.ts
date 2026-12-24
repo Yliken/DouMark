@@ -6,6 +6,42 @@ interface Entry {
   path: string;
   dir: boolean;
 }
+const svgNS = "http://www.w3.org/2000/svg";
+function icon(path: string) {
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const d = document.createElementNS(svgNS, "path");
+  d.setAttribute("d", path);
+  svg.append(d);
+  return svg;
+}
+const paths = {
+  folder:
+    "M2 6V4.5A1.5 1.5 0 0 1 3.5 3H8l2 2h6.5A1.5 1.5 0 0 1 18 6.5v8A1.5 1.5 0 0 1 16.5 16h-13A1.5 1.5 0 0 1 2 14.5V6Z",
+  markdown: "M2 4h16v12H2z M4.5 12.5v-5l2.6 3 2.6-3v5 M14 7.5v5m-2-2 2 2 2-2",
+  text: "M4 2h8l4 4v12H4z M12 2v4h4 M7 10h6m-6 3h5",
+};
+function treeIcon(kind: keyof typeof paths) {
+  const svg = icon(paths[kind]);
+  svg.classList.add("tree-icon", `tree-${kind}`);
+  if (kind === "folder") {
+    const open = document.createElementNS(svgNS, "path");
+    open.setAttribute(
+      "d",
+      "M2 14V4.5A1.5 1.5 0 0 1 3.5 3H8l2 2h6v3 M2 15l2.5-7H19l-2.5 7.5a1 1 0 0 1-1 .5H3a1 1 0 0 1-1-1Z",
+    );
+    svg.append(open);
+  }
+  return svg;
+}
+function treeLabel(name: string) {
+  const label = document.createElement("span");
+  label.className = "tree-label";
+  label.textContent = name;
+  return label;
+}
 export const attempt = (f: () => Promise<unknown>) => {
   void f().catch((e) => message(String(e)));
 };
@@ -24,15 +60,7 @@ export class Library {
       for (const row of el("tree").querySelectorAll<HTMLElement>(".entry"))
         this.highlight(row, row.dataset.path === path);
     };
-    const icon = (b: HTMLElement, path: string) => {
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 20 20");
-      svg.setAttribute("aria-hidden", "true");
-      const d = document.createElementNS(svg.namespaceURI, "path");
-      d.setAttribute("d", path);
-      svg.append(d);
-      b.append(svg);
-    };
+    el("root-toggle").prepend(treeIcon("folder"));
     el("empty-root").onclick = () => this.pickFolder();
     for (const [name, path, run] of [
       [
@@ -64,7 +92,7 @@ export class Library {
     ] as const) {
       const b = button("", run, name);
       b.setAttribute("aria-label", name);
-      icon(b, path);
+      b.append(icon(path));
       el("tree-tools").append(b);
     }
     el("root-toggle").onclick = () => {
@@ -159,11 +187,12 @@ export class Library {
       button("在右侧打开", () => choose("right")),
       button("在下方打开", () => choose("below")),
     );
-    row.append(
-      button(name, () => choose("current"), path),
-      options,
-      menu,
+    const item = button("", () => choose("current"), path);
+    item.append(
+      treeIcon(/\.(md|markdown|mdown)$/i.test(name) ? "markdown" : "text"),
+      treeLabel(name),
     );
+    row.append(item, options, menu);
     row.dataset.path = path;
     this.highlight(row, path === this.ws.active.sheet.path);
     row.oncontextmenu = (e) => {
@@ -185,7 +214,8 @@ export class Library {
             const group = document.createElement("details"),
               label = document.createElement("summary"),
               children = document.createElement("div");
-            label.textContent = item.name;
+            label.title = item.path;
+            label.append(treeIcon("folder"), treeLabel(item.name));
             group.append(label, children);
             group.open = this.expanded.has(item.path);
             group.ontoggle = () => {
