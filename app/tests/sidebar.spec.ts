@@ -73,3 +73,31 @@ test("reduced motion toggles immediately and collapsed controls are inert", asyn
   expect(sizes.open).toBeGreaterThan(0);
   expect(sizes).toMatchObject({ closed: 0, inert: true, moving: 0 });
 });
+
+test("explorer groups collapse independently and track the active paper", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "doumark.session.v1",
+      JSON.stringify(
+        ["甲", "乙"].map((n) => ({ path: `C:/${n}.md`, text: n, expected: n })),
+      ),
+    ),
+  );
+  await page.goto("/");
+  await page.locator("#toggle").click();
+  const recent = page.locator("#recent");
+  await expect(
+    recent.getByRole("button", { name: "甲.md", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await recent.getByRole("button", { name: "乙.md", exact: true }).click();
+  await expect(
+    recent.getByRole("button", { name: "乙.md", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await page.getByText("已打开的文档", { exact: true }).click();
+  await expect(recent).toBeHidden();
+  await expect(page.locator("#empty-root")).toBeVisible();
+  await page.locator("#root-toggle").click();
+  await expect(page.locator("#tree")).toBeHidden();
+});

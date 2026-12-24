@@ -154,6 +154,7 @@ fn main() {
             export::export_document,
             folders::pick_folder,
             folders::list_folder,
+            folders::create_entry,
             folders::find_documents,
             read_picture,
             read_document,

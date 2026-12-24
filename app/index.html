@@ -52,10 +52,12 @@
     <main>
       <aside id="sidebar" aria-label="文档栏" inert>
         <div class="sidebar-content">
-          <h3 id="folder-name">文档</h3>
-          <div id="tree"></div>
-          <h3>已打开</h3>
-          <div id="recent"></div>
+          <div class="explorer-head"><strong>资源管理器</strong><button id="choose-root" title="打开文件夹" aria-label="打开文件夹"></button></div>
+          <details class="explorer-section" open><summary>已打开的文档</summary><div id="recent"></div></details>
+          <section class="explorer-section">
+            <div class="root-head"><button id="root-toggle" aria-expanded="true" aria-controls="tree"><span id="folder-name">文档</span></button><div id="tree-tools" role="group" aria-label="文件夹操作" hidden></div></div>
+            <div id="tree"><button id="empty-root">打开文件夹…</button></div>
+          </section>
           <div id="plugin-sidebar"></div>
         </div>
       </aside>
@@ -99,6 +101,7 @@
       <div id="status" aria-live="polite"></div>
       <div id="plugin-status"></div>
     </section>
+    <dialog id="new-entry" aria-labelledby="new-entry-title"><form id="new-entry-form"><h3 id="new-entry-title"></h3><label>名称 <input id="entry-name" required autocomplete="off" /></label><button type="submit">创建</button><button type="button" id="cancel-entry">取消</button></form></dialog>
     <dialog id="search">
       <form method="dialog">
         <label

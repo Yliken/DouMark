@@ -1,4 +1,5 @@
 import "./style.css";
+import "./explorer.css";
 import "./titlebar.css";
 import "./menubar.css";
 import { undoDepth, redoDepth, selectAll } from "@codemirror/commands";
