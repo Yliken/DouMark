@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "playwright test"
+    "test": "playwright test",
+    "desktop": "tauri"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -15,10 +16,12 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
     "@lezer/common": "^1.5.7",
-    "@lezer/markdown": "^1.8.3"
+    "@lezer/markdown": "^1.8.3",
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@tauri-apps/cli": "^2.13.1",
     "typescript": "~5.9",
     "vite": "^7.3.8"
   }
