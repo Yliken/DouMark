@@ -41,3 +41,40 @@ test("selection toolbar and keyboard format the selected range only", async ({
   await page.getByRole("button", { name: "插入链接" }).click();
   await expect(page.locator(".cm-content")).toHaveText("[选中我](notes.md)");
 });
+
+test("quote rails span wrapped, empty and nested lines without changing the source", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 480, height: 640 });
+  await page.goto("/");
+  const body = page.locator(".cm-content");
+  await expect(body).toBeFocused();
+  const raw = [
+    "> " + "长句".repeat(46),
+    ">",
+    "> > 二层",
+    "> > 延续",
+    "> # 结尾",
+    "",
+    "正文",
+  ];
+  await page.keyboard.insertText(raw.join("\n"));
+  const rails = body.locator(".cm-line.quote");
+  await expect(rails).toHaveCount(5);
+  const sizes = await rails.evaluateAll((lines) =>
+    lines.map((e) => ({
+      depth: getComputedStyle(e).getPropertyValue("--quote-depth"),
+      rect: e.getBoundingClientRect().toJSON(),
+      rail: getComputedStyle(e, "::before").height,
+    })),
+  );
+  expect(sizes.map((s) => s.depth.trim())).toEqual(["1", "1", "2", "2", "1"]);
+  for (const [i, s] of sizes.entries()) {
+    expect(parseFloat(s.rail)).toBeCloseTo(s.rect.height, 0);
+    if (i) expect(s.rect.top).toBeCloseTo(sizes[i - 1].rect.bottom, 0);
+  }
+  await page.keyboard.press("Control+Home");
+  await expect(rails.first()).toContainText(">");
+  await page.locator(".paper-mode").click();
+  await expect(body.locator(".cm-line")).toHaveText(raw);
+});

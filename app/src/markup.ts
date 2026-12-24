@@ -104,6 +104,7 @@ function decorate(view: EditorView) {
   // Positions on either side of a hidden delimiter must be reachable by mouse or arrow.
   const head = view.hasFocus ? view.state.selection.main.head : -1;
   const at = (from: number, to: number) => from <= head && head <= to;
+  const quoteDepth = new Map<number, number>();
   const line = (p: number, css: string) =>
     ranges.push(Decoration.line({ class: css }).range(doc.lineAt(p).from));
   const mark = (
@@ -156,10 +157,24 @@ function decorate(view: EditorView) {
           case "TaskMarker":
             marker(n.from, n.to, { widget: new Task(/x/i.test(val())) });
             break;
-          case "QuoteMark":
-            line(n.from, "quote");
-            marker(n.from, n.to, { widget: new Glyph("│", "bullet") });
+          case "Blockquote": {
+            let depth = 1;
+            for (let p = n.node.parent; p; p = p.parent)
+              if (p.name === "Blockquote") depth++;
+            const last = doc.lineAt(Math.min(to, n.to)).number;
+            for (
+              let i = doc.lineAt(Math.max(from, n.from)).number;
+              i <= last;
+              i++
+            )
+              quoteDepth.set(i, Math.max(quoteDepth.get(i) ?? 0, depth));
             break;
+          }
+          case "QuoteMark": {
+            const space = doc.sliceString(n.to, n.to + 1);
+            marker(n.from, n.to + (space === " " || space === "\t" ? 1 : 0));
+            break;
+          }
           case "StrongEmphasis":
           case "Emphasis": {
             const open = n.node.firstChild,
@@ -252,6 +267,13 @@ function decorate(view: EditorView) {
         }
       },
     });
+  for (const [number, depth] of quoteDepth)
+    ranges.push(
+      Decoration.line({
+        class: "quote",
+        attributes: { style: `--quote-depth:${depth}` },
+      }).range(doc.line(number).from),
+    );
   return Decoration.set(ranges, true);
 }
 export const rich = ViewPlugin.fromClass(
